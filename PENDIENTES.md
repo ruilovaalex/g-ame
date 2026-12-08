@@ -35,6 +35,18 @@ La PC de desarrollo ya tiene adaptador Bluetooth.
 - [ ] **Indicador de señal:** mostrar la demora para saber si el problema es el Wi-Fi.
 - [ ] **Modo ahorro:** pantalla oscura mientras se juega, para gastar menos batería.
 
+## Guardadas (no por ahora)
+No están descartadas; no empezarlas hasta que Axel las pida.
+- [ ] **Perfiles por juego:** guardar botones, tema y modo.
+- [ ] **Turbo:** mantener presionado repite el botón.
+- [ ] **Volante con inclinación** para juegos de carreras.
+- [ ] **Receptor al encender la PC** (casilla de inicio automático).
+- [ ] **Aviso de actualización** en la app (con el repositorio privado hay que resolver el acceso).
+- [ ] **Control multimedia:** pausa, siguiente y volumen.
+- [ ] **Atajos de PC** para abrir juegos o programas.
+- [ ] **Control para presentaciones:** pasar diapositivas.
+- [ ] **4 jugadores.**
+
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
 - [ ] Giroscopio para apuntar.
