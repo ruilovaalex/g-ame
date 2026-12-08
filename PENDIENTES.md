@@ -27,6 +27,14 @@ La PC de desarrollo ya tiene adaptador Bluetooth.
 - [ ] Mejorar el diseño visual de Xbox, PlayStation y mouse.
 - [ ] Cambiar entre control y mouse sin volver al inicio.
 
+## Mejoras de uso elegidas
+- [ ] **Botones combo** (un toque lanza varios botones). Opcionales: apagados por defecto y configurables desde el menú de la app; solo aparecen si el usuario los activa. Usar jugando solo o entre amigos: algunos juegos en línea los prohíben.
+- [ ] **Stick flotante:** aparece donde se pone el dedo.
+- [ ] **Intensidad de vibración:** subir, bajar o apagar.
+- [ ] **Instalador:** un solo archivo para el receptor y lo que necesita (.NET 10 y ViGEmBus).
+- [ ] **Indicador de señal:** mostrar la demora para saber si el problema es el Wi-Fi.
+- [ ] **Modo ahorro:** pantalla oscura mientras se juega, para gastar menos batería.
+
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
 - [ ] Giroscopio para apuntar.
