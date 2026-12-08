@@ -25,6 +25,8 @@ sealed class Player : IDisposable
     public long LastSeen;
     public bool Neutral = true;
     public volatile byte Large, Small;
+    // Un juego que manda vibracion demuestra que reconocio el control.
+    public volatile bool Answered;
     // Lo que se esta presionando ahora, para el probador de la ventana.
     public int Buttons, Lt, Rt, Lx, Ly, Rx, Ry;
     // Pausa automatica si el celular se interrumpe.
@@ -39,7 +41,7 @@ sealed class Player : IDisposable
             ds4 = client.CreateDualShock4Controller();
             ds4.AutoSubmitReport = false;
 #pragma warning disable CS0618
-            ds4.FeedbackReceived += (_, e) => { Large = e.LargeMotor; Small = e.SmallMotor; };
+            ds4.FeedbackReceived += (_, e) => Feedback(e.LargeMotor, e.SmallMotor);
 #pragma warning restore CS0618
             ds4.Connect();
         }
@@ -47,9 +49,16 @@ sealed class Player : IDisposable
         {
             xbox = client.CreateXbox360Controller();
             xbox.AutoSubmitReport = false;
-            xbox.FeedbackReceived += (_, e) => { Large = e.LargeMotor; Small = e.SmallMotor; };
+            xbox.FeedbackReceived += (_, e) => Feedback(e.LargeMotor, e.SmallMotor);
             xbox.Connect();
         }
+    }
+
+    void Feedback(byte large, byte small)
+    {
+        Large = large;
+        Small = small;
+        if (large > 0 || small > 0) Answered = true;
     }
 
     public void Apply(byte[] d)

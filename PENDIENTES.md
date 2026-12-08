@@ -36,6 +36,9 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
+## Implementadas en la 0.10.1
+- [x] Aviso de que el control ya funciona (falta probarlo en el celular y con un juego real).
+
 ## Implementadas en la 0.10
 Falta que Axel las pruebe en su celular y con el juego.
 - [x] **Interruptor ataque/defensa** en fútbol.
@@ -51,6 +54,7 @@ Falta que Axel las pruebe en su celular y con el juego.
 - [x] **Bienvenida con tu nombre y tu color.**
 
 ## Anotadas por Axel para después
+- [ ] **Código por PC:** cada receptor muestra su propio código y con él el celular elige y controla esa PC. En la misma red Wi-Fi es sencillo; desde otra red haría falta un servidor intermedio y cifrado (decidir antes de construir).
 - [ ] **Pasar la ventana a la TV** o al segundo monitor.
 - [ ] **Estado de la PC:** temperatura y uso mientras juegas.
 - [ ] **Escáner:** foto de un documento que aparece en la PC.

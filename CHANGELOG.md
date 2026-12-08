@@ -1,5 +1,10 @@
 # Versiones de G-AME
 
+## 0.10.1
+- **Aviso de que ya funciona:** el celular dice a qué programa llegan tus botones y avisa cuando el juego reconoce el control (cuando le manda vibración).
+- El receptor muestra lo mismo en la tarjeta de cada jugador.
+- Hay que actualizar la app y el receptor para verlo.
+
 ## 0.10
 - **Fútbol:** interruptor Ataque / Defensa que cambia los nombres de los botones, y botón **Celebrar** (en eFootball usa las que grabes).
 - **Control inteligente:** aprende dónde caen tus dedos y acomoda un poco los botones la próxima vez. Se puede apagar o volver a lo original.

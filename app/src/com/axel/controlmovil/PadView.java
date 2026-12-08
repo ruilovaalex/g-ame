@@ -54,7 +54,8 @@ final class PadView extends View implements SensorEventListener {
     private final boolean ps, arcade, leverAsStick, buzzPerButton, autoSprint;
     private final int football; // 0 no, 1 FIFA / EA FC, 2 eFootball
     private final String name;
-    private long welcomeUntil;
+    private long welcomeUntil, noticeFrom, noticeUntil;
+    private String info = "", notice = "";
     private final SmartFit fit;
     private boolean defending, cheering;
     private final List<RectF> cheers = new ArrayList<>();
@@ -114,6 +115,7 @@ final class PadView extends View implements SensorEventListener {
     }
 
     void setStatus(String text) {
+        announce();
         if (text.equals(status)) return;
         status = text;
         if (text.startsWith("Jugador ")) {
@@ -125,6 +127,38 @@ final class PadView extends View implements SensorEventListener {
             }
         }
         invalidate();
+    }
+
+    /** Aviso de que el control ya está funcionando, una vez por cada novedad. */
+    private void announce() {
+        String now = link.answered ? "answered" : link.app;
+        if (!now.equals(info)) {
+            info = now;
+            invalidate();
+        }
+        if (player == 0 || now.isEmpty() || now.equals(link.announced)) return;
+        link.announced = now;
+        notice = link.answered ? "✓ El juego reconoció tu control" : "✓ Listo: tus botones van a " + link.app;
+        // Espera a que se quite la bienvenida.
+        noticeFrom = Math.max(SystemClock.uptimeMillis(), welcomeUntil);
+        noticeUntil = noticeFrom + 3000;
+        haptics.tap(Haptics.DOUBLE);
+        postDelayed(this::invalidate, noticeFrom - SystemClock.uptimeMillis() + 20);
+        postDelayed(this::invalidate, noticeUntil - SystemClock.uptimeMillis() + 20);
+    }
+
+    private void drawNotice(Canvas canvas) {
+        long now = SystemClock.uptimeMillis();
+        if (now < noticeFrom || now >= noticeUntil) return;
+        float cx = getWidth() / 2f, y = (getHeight() - 10 * unit) / 2 + 3f * unit;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextSize(unit * 0.5f);
+        float half = paint.measureText(notice) / 2 + unit * 0.5f;
+        paint.setColor(0xee1f8f4e);
+        canvas.drawRoundRect(new RectF(cx - half, y - 0.6f * unit, cx + half, y + 0.6f * unit),
+                unit * 0.6f, unit * 0.6f, paint);
+        paint.setColor(0xffffffff);
+        canvas.drawText(notice, cx, y + 0.18f * unit, paint);
     }
 
     /** Color del jugador: 1 azul, 2 rojo. */
@@ -423,8 +457,11 @@ final class PadView extends View implements SensorEventListener {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(player > 0 ? theme.text : theme.soft);
         paint.setTextSize(unit * 0.45f);
-        canvas.drawText(recorded != null ? "Grabando…" : status, getWidth() / 2f,
+        // La linea de estado queda con la palomita cuando ya esta funcionando.
+        String line = player > 0 && status.startsWith("Jugador ") && !info.isEmpty() ? status + "  ✓" : status;
+        canvas.drawText(recorded != null ? "Grabando…" : line, getWidth() / 2f,
                 (getHeight() - 10 * unit) / 2 + 1.68f * unit, paint);
+        drawNotice(canvas);
         if (cheering) drawCheers(canvas);
         if (SystemClock.uptimeMillis() < welcomeUntil) drawWelcome(canvas);
     }

@@ -8,6 +8,8 @@ public static class XI {
   [StructLayout(LayoutKind.Sequential)] public struct Pad { public ushort Buttons; public byte LT, RT; public short LX, LY, RX, RY; }
   [StructLayout(LayoutKind.Sequential)] public struct State { public uint Packet; public Pad Pad; }
   [DllImport("xinput1_4.dll")] public static extern uint XInputGetState(uint i, out State s);
+  [StructLayout(LayoutKind.Sequential)] public struct Vibration { public ushort Left, Right; }
+  [DllImport("xinput1_4.dll")] public static extern uint XInputSetState(uint i, ref Vibration v);
 }
 '@
 function Read-Pads {
@@ -60,6 +62,14 @@ try {
   Read-Pads | Format-Table | Out-String
   Start-Sleep -Milliseconds 900
   "Sin senal:"; Read-Pads | Format-Table | Out-String
+  # Aviso de reconocimiento: antes y despues de que un "juego" mande vibracion.
+  $before = Send-Packet $a (New-Packet 2 11 0 0 0 0 0 21)
+  $v = New-Object XI+Vibration; $v.Left = 40000; $v.Right = 40000
+  foreach ($slot in 0..3) { [void][XI]::XInputSetState($slot, [ref]$v) }
+  Start-Sleep -Milliseconds 300
+  $after = Send-Packet $a (New-Packet 2 11 0 0 0 0 0 22)
+  $v.Left = 0; $v.Right = 0; foreach ($slot in 0..3) { [void][XI]::XInputSetState($slot, [ref]$v) }
+  "Aviso: juego respondio antes=$($before[8]) despues=$($after[8]); programa: $([Text.Encoding]::UTF8.GetString($after, 9, $after.Length - 9))"
   # Cambiar de control sin desconectar: mismo celular pasa a PlayStation y vuelve.
   $s1 = Send-Packet $a (New-Packet 2 11 1 0 0 0 0 25)
   Start-Sleep -Milliseconds 700

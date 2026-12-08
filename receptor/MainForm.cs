@@ -214,7 +214,7 @@ sealed class MainForm : Form
                 g.FillEllipse(dot, 40, y + 19, 32, 32);
             Write(g, $"{i + 1}", 13, FontStyle.Bold, p != null ? Color.White : t.Text, 49, y + 23);
             Write(g, p?.Name ?? $"Jugador {i + 1}", 12.5f, FontStyle.Bold, t.Text, 86, y + 13);
-            Write(g, p == null ? "Esperando un celular…" : Pressed(p), 9.5f, FontStyle.Regular, t.Soft, 87, y + 40);
+            Write(g, p == null ? "Esperando un celular…" : Pressed(p, state.App), 9.5f, FontStyle.Regular, t.Soft, 87, y + 40);
             if (p != null)
             {
                 Stick(g, t, color, W - 112, y + 35, p.Lx, p.Ly);
@@ -250,7 +250,7 @@ sealed class MainForm : Form
     }
 
     /// <summary>Probador: nombra lo que se esta presionando.</summary>
-    static string Pressed(PlayerInfo p)
+    static string Pressed(PlayerInfo p, string app)
     {
         if (p.Paused) return "En pausa: celular interrumpido";
         string[] names = p.Ps
@@ -259,7 +259,10 @@ sealed class MainForm : Form
         var list = names.Where((_, bit) => (p.Buttons & (1 << bit)) != 0).ToList();
         if (p.Lt > 0) list.Add(p.Ps ? "L2" : "LT");
         if (p.Rt > 0) list.Add(p.Ps ? "R2" : "RT");
-        return list.Count > 0 ? string.Join("  ", list.Take(8)) : p.Ps ? "PlayStation · presiona para probar" : "Xbox · presiona para probar";
+        if (list.Count > 0) return string.Join("  ", list.Take(8));
+        string kind = p.Ps ? "PlayStation" : "Xbox";
+        if (p.Answered) return $"✓ {kind} reconocido: el juego respondió";
+        return app.Length > 0 ? $"✓ {kind} listo · en pantalla: {app}" : $"✓ {kind} listo · abre tu juego";
     }
 
     static void Stick(Graphics g, Theme t, Color color, float x, float y, int sx, int sy)

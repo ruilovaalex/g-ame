@@ -5,7 +5,7 @@ Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 ## Qué es
 El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
 
-Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.10**.
+Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.10.1**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.
@@ -65,7 +65,7 @@ Todo mensaje empieza con `'C' 'M' 2 tipo`. Enteros en little-endian. `id` es un 
 | 3 | celular → PC | Desconexión, mismo formato que 2 |
 | 4 | celular → PC | Mouse/teclado, 20 bytes: `id`(4), 0(2), clase(1), arg(1), a(int16), b(int16), secuencia(4) |
 | 5 | celular → PC | `id`(4) y nombre del celular |
-| 0x82 | PC → celular | estado, jugador, motor grande, motor chico |
+| 0x82 | PC → celular | estado, jugador, motor grande, motor chico; con estado 0 sigue: juegoRespondió(1) y programa en pantalla (UTF-8, hasta 50 bytes) |
 
 - Fútbol usa el esquema por defecto del juego. FIFA / EA FC: A pase, B tiro, Y hueco, X centro. eFootball: A pase, X tiro, Y hueco, B centro. RT correr en ambos.
 - El celular puede cambiar esPlayStation sin desconectarse: la PC reemplaza el control virtual en el mismo puesto.

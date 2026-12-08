@@ -8,9 +8,9 @@ using System.Net.Sockets;
 using System.Text;
 using Nefarius.ViGEm.Client;
 
-record PlayerInfo(string Name, bool Ps, int Buttons = 0, int Lt = 0, int Rt = 0, int Lx = 0, int Ly = 0, int Rx = 0, int Ry = 0, bool Paused = false);
+record PlayerInfo(string Name, bool Ps, int Buttons = 0, int Lt = 0, int Rt = 0, int Lx = 0, int Ly = 0, int Rx = 0, int Ry = 0, bool Paused = false, bool Answered = false);
 record Request(int Id, string Name, string Address);
-record Snapshot(PlayerInfo?[] Players, Request? Pending, IReadOnlyList<(int Id, string Name)> Approved, string? Mouse);
+record Snapshot(PlayerInfo?[] Players, Request? Pending, IReadOnlyList<(int Id, string Name)> Approved, string? Mouse, string App = "");
 
 sealed class Server : IDisposable
 {
@@ -28,7 +28,8 @@ sealed class Server : IDisposable
     readonly Dictionary<int, string> names = new();
     readonly HashSet<int> rejected = new();
     Request? pending;
-    long pendingSeen, mouseSeen;
+    long pendingSeen, mouseSeen, appSeen;
+    string app = "";
     int mouseId;
     Thread? thread;
     volatile bool running = true;
@@ -118,6 +119,11 @@ sealed class Server : IDisposable
             while (commands.TryDequeue(out var command)) command();
             long now = clock.ElapsedMilliseconds;
             desktop.Tick(now);
+            if (now - appSeen > 1000)
+            {
+                appSeen = now;
+                app = Foreground.Name();
+            }
             Expire(now);
 
             if (n >= 4 && buffer[0] == 'C' && buffer[1] == 'M' && buffer[2] == 2)
@@ -228,15 +234,17 @@ sealed class Server : IDisposable
         player.Paused = false;
         player.PauseUntil = 0;
         player.Apply(d);
-        Reply(remote, 0, slot + 1, player.Large, player.Small);
+        // Respuesta con aviso: si el juego contesto y a que programa van los botones.
+        Send(remote, new byte[] { (byte)'C', (byte)'M', 2, 0x82, 0, (byte)(slot + 1), player.Large, player.Small,
+            (byte)(player.Answered ? 1 : 0) }.Concat(Encoding.UTF8.GetBytes(app).Take(50)).ToArray());
     }
 
     void Publish(long now)
     {
         var list = players.Select(p => p == null ? null : new PlayerInfo(approved.GetValueOrDefault(p.Id, "Celular"), p.IsPs,
-            p.Buttons, p.Lt, p.Rt, p.Lx, p.Ly, p.Rx, p.Ry, p.Paused)).ToArray();
+            p.Buttons, p.Lt, p.Rt, p.Lx, p.Ly, p.Rx, p.Ry, p.Paused, p.Answered)).ToArray();
         var mouse = mouseSeen > 0 && now - mouseSeen < 1500 ? approved.GetValueOrDefault(mouseId) : null;
-        snapshot = new Snapshot(list, pending, approved.Select(a => (a.Key, a.Value)).ToList(), mouse);
+        snapshot = new Snapshot(list, pending, approved.Select(a => (a.Key, a.Value)).ToList(), mouse, app);
     }
 
     void Remove(int i)

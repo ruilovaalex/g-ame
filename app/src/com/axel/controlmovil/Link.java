@@ -28,6 +28,10 @@ final class Link {
     volatile int buttons, lt, rt, lx, ly, rx, ry;
     volatile boolean autoPause;
     boolean welcomed; // la bienvenida sale una vez por conexion
+    // Lo que cuenta la PC: programa en pantalla y si el juego respondio.
+    volatile String app = "";
+    volatile boolean answered;
+    String announced = ""; // ultimo aviso mostrado
     private volatile boolean interrupted;
     private final String name;
 
@@ -123,6 +127,10 @@ final class Link {
             lastReply = System.currentTimeMillis();
             if (data[4] != 0) listener.onStatus(problem(data[4]));
             else {
+                if (p.getLength() >= 9) {
+                    answered = data[8] == 1;
+                    app = new String(data, 9, p.getLength() - 9, java.nio.charset.StandardCharsets.UTF_8);
+                }
                 listener.onStatus("Jugador " + data[5]);
                 listener.onRumble(Math.max(data[6] & 0xff, data[7] & 0xff));
             }
