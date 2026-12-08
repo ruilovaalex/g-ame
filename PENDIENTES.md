@@ -96,6 +96,24 @@ Ofrecidas a Axel; no las ha elegido.
 - [ ] Batería del celular en el receptor.
 - [ ] Página web del proyecto en GitHub Pages.
 
+## Ideas de mouse, teclado y extras (sin decidir)
+Los números son los que se le dieron a Axel para elegir.
+- [ ] 1. Velocidad del puntero ajustable.
+- [ ] 2. Doble toque y arrastrar.
+- [ ] 3. Pellizcar para hacer zoom.
+- [ ] 4. Gestos de tres dedos: cambiar de ventana y ver el escritorio.
+- [ ] 5. Puntero por movimiento: apuntar moviendo el celular.
+- [ ] 6. Botones de copiar, pegar, deshacer y cambiar de ventana.
+- [ ] 7. Modo vertical, para usar con una mano.
+- [ ] 8. Modo película: pausa, adelantar, volumen y pantalla completa (se une con "Control multimedia").
+- [ ] 9. Mandar un enlace o texto del celular a la PC con "Compartir".
+- [ ] 10. Dictar por voz.
+- [ ] 11. Apagar o suspender la PC, con confirmación.
+- [ ] 12. Encender la PC desde el celular (depende de que la PC lo permita).
+- [ ] 13. Modo disparos: stick izquierdo como WASD y derecho como mouse.
+- [ ] 14. Compartir combos y ajustes con un amigo por QR.
+- [ ] 15. Acceso directo en el celular que conecte y abra el control de una vez.
+- [ ] 16. Tiempo jugado por cada jugador.
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
 - [ ] Giroscopio para apuntar.
