@@ -1,5 +1,11 @@
 # Versiones de G-AME
 
+## 0.10
+- **Fútbol:** interruptor Ataque / Defensa que cambia los nombres de los botones, y botón **Celebrar** (en eFootball usa las que grabes).
+- **Control inteligente:** aprende dónde caen tus dedos y acomoda un poco los botones la próxima vez. Se puede apagar o volver a lo original.
+- **Receptor:** sonido cuando entra o sale un jugador, con interruptor.
+- **Diseño más limpio:** Ajustes en 4 pestañas, grabar combos pasa a MENÚ y los botones secundarios se ven discretos.
+
 ## 0.9
 - **Control de fútbol** como el del celular, en dos versiones: FIFA / EA FC y eFootball.
 - Correr también empujando el stick más allá del borde (se puede apagar).

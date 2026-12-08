@@ -36,6 +36,14 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
+## Implementadas en la 0.10
+Falta que Axel las pruebe en su celular y con el juego.
+- [x] **Interruptor ataque/defensa** en fútbol.
+- [x] **Botones de celebración** según el juego (eFootball: sin comandos documentados, usa combos grabados).
+- [x] **Control inteligente** que se ajusta a tus manos tras un tiempo de juego.
+- [x] **Sonido al conectar o desconectar** un jugador.
+- [x] **Rediseño para no sobrecargar** la app y el receptor.
+
 ## Implementadas en la 0.9
 Falta que Axel las pruebe en su celular y con el juego.
 - [x] **Control de fútbol** (FIFA / EA FC y eFootball).

@@ -27,6 +27,8 @@ final class PadView extends View implements SensorEventListener {
     private static final int A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, BACK = 6, START = 7,
             L3 = 8, R3 = 9, UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, GUIDE = 14;
     private static final int LT = 20, RT = 21, MENU = 22, REC = 23, COMBO = 24;
+    private static final int RIGHT_UP = 28; // stick derecho arriba, para una celebracion
+    private static final int SIDE = 29, CHEER = 30; // ataque/defensa y celebrar
     private static final int OWNER_BUTTONS = 0, OWNER_LSTICK = 1, OWNER_RSTICK = 2, OWNER_DPAD = 3,
             OWNER_GESTURE = 4;
 
@@ -36,8 +38,8 @@ final class PadView extends View implements SensorEventListener {
         final boolean round;
         final String label;
         final int color;
-        String sub; // lo que hace al defender
         int buzz = Haptics.SOFT;
+        float homeX, homeY; // posicion original, antes de acomodar
 
         Button(int id, RectF box, boolean round, String label, int color) {
             this.id = id;
@@ -53,6 +55,11 @@ final class PadView extends View implements SensorEventListener {
     private final int football; // 0 no, 1 FIFA / EA FC, 2 eFootball
     private final String name;
     private long welcomeUntil;
+    private final SmartFit fit;
+    private boolean defending, cheering;
+    private final List<RectF> cheers = new ArrayList<>();
+    // Posicion original de sticks y palanca, para aprender desde ahi.
+    private final float[] leftBase = new float[2], rightBase = new float[2], leverBase = new float[2];
     private final Theme theme;
     // Palanca arcade: donde esta la bola (-1 a 1) y su sitio de reposo.
     private final float[] leverHome = new float[2];
@@ -97,6 +104,7 @@ final class PadView extends View implements SensorEventListener {
         this.buzzPerButton = Options.buzzPerButton(prefs);
         this.autoSprint = Options.autoSprint(prefs);
         this.name = Options.playerName(prefs);
+        this.fit = new SmartFit(prefs, mode);
         this.leverAsStick = Options.leverAsStick(prefs);
         this.theme = theme;
         this.onMenu = onMenu;
@@ -132,17 +140,17 @@ final class PadView extends View implements SensorEventListener {
 
     private void add(int id, float x, float y, float halfW, float halfH, boolean round, String label, int color) {
         Button b = new Button(id, new RectF(x - halfW, y - halfH, x + halfW, y + halfH), round, label, color);
+        b.homeX = x;
+        b.homeY = y;
         b.buzz = id == A ? Haptics.SHORT : id == B ? Haptics.LONG : id == X ? Haptics.DOUBLE
                 : id == Y ? Haptics.TRIPLE : Haptics.SOFT;
         buttons.add(b);
     }
 
-    /** Botón de fútbol: nombre de la jugada, su firma de vibración y lo que hace al defender. */
-    private void action(int id, float x, float y, float r, String label, String sub, int buzz, int color) {
+    /** Botón de fútbol: nombre de la jugada y su firma de vibración. */
+    private void action(int id, float x, float y, float r, String label, int buzz, int color) {
         add(id, x, y, r, r, true, label, color);
-        Button b = buttons.get(buttons.size() - 1);
-        b.sub = sub;
-        b.buzz = buzz;
+        buttons.get(buttons.size() - 1).buzz = buzz;
     }
 
     /** Xbox y PlayStation. */
@@ -186,22 +194,26 @@ final class PadView extends View implements SensorEventListener {
         circle(dpad, 7.6f * u, top + 8.6f * u, 1.2f * u); // tácticas
 
         // FIFA tira con B y centra con X; eFootball al revés.
-        int shoot = football == 1 ? B : X, cross = football == 1 ? X : B;
+        boolean fifa = football == 1, d = defending;
+        int shoot = fifa ? B : X, cross = fifa ? X : B;
         int green = 0xff5ec46a, red = 0xffe4575f, blue = 0xff5a8dee, yellow = 0xfff2c84b;
-        action(shoot, w - 4.3f * u, top + 7.9f * u, 1.5f * u, "TIRO",
-                football == 1 ? "entrada" : null, Haptics.LONG, red);
-        action(A, w - 7.3f * u, top + 8.1f * u, 1.25f * u, "PASE",
-                football == 1 ? "contener" : "presionar", Haptics.SHORT, green);
-        action(Y, w - 4.6f * u, top + 4.9f * u, 1.2f * u, "HUECO", "portero", Haptics.DOUBLE, yellow);
-        action(cross, w - 1.7f * u, top + 6.1f * u, 1.2f * u, "CENTRO", "barrida", Haptics.TRIPLE, blue);
-        action(RT, w - 1.4f * u, top + 8.6f * u, 1.25f * u, "CORRER", null, Haptics.SOFT, theme.text);
+        action(shoot, w - 4.3f * u, top + 7.9f * u, 1.5f * u, d && fifa ? "ENTRADA" : "TIRO", Haptics.LONG, red);
+        action(A, w - 7.3f * u, top + 8.1f * u, 1.25f * u,
+                !d ? "PASE" : fifa ? "CONTENER" : "PRESIÓN", Haptics.SHORT, green);
+        action(Y, w - 4.6f * u, top + 4.9f * u, 1.2f * u, d ? "PORTERO" : "HUECO", Haptics.DOUBLE, yellow);
+        action(cross, w - 1.7f * u, top + 6.1f * u, 1.2f * u, d ? "BARRIDA" : "CENTRO", Haptics.TRIPLE, blue);
+        action(RT, w - 1.4f * u, top + 8.6f * u, 1.25f * u, "CORRER", Haptics.SOFT, theme.text);
 
         int white = theme.text;
-        add(LT, 1.9f * u, top + u, 1.6f * u, 0.7f * u, false, football == 1 ? "CUBRIR" : "MARCAR", white);
-        add(LB, 1.9f * u, top + 2.6f * u, 1.6f * u, 0.65f * u, false, "CAMBIAR", white);
-        add(RB, w - 1.9f * u, top + 2.6f * u, 1.6f * u, 0.65f * u, false, football == 1 ? "EFECTO" : "APOYO", white);
+        add(LT, 1.9f * u, top + u, 1.6f * u, 0.7f * u, false, fifa ? "CUBRIR" : "MARCAR", white);
+        add(LB, 1.9f * u, top + 2.6f * u, 1.6f * u, 0.65f * u, false,
+                fifa && !d ? "DESMARQUE" : "CAMBIAR", white);
+        add(RB, w - 1.9f * u, top + 2.6f * u, 1.6f * u, 0.65f * u, false,
+                d ? "APOYO" : fifa ? "EFECTO" : "RB", white);
+        add(SIDE, w / 2f - 2.9f * u, top + 0.8f * u, 1.3f * u, 0.5f * u, false,
+                d ? "DEFENSA" : "ATAQUE", d ? red : green);
+        add(CHEER, w / 2f + 2.9f * u, top + 0.8f * u, 1.4f * u, 0.5f * u, false, "CELEBRAR", yellow);
         add(START, w - 1.7f * u, top + u, 1.3f * u, 0.6f * u, false, "START", white);
-        add(BACK, w - 4.8f * u, top + u, 1f * u, 0.55f * u, false, "BACK", white);
     }
 
     /** Maquinita: palanca a la izquierda y 8 botones grandes en dos filas. */
@@ -229,6 +241,85 @@ final class PadView extends View implements SensorEventListener {
         add(START, w - 1.9f * u, top + u, 1.4f * u, 0.65f * u, false, "START", white);
     }
 
+    /** Acerca sticks y botones a donde suelen caer tus dedos, sin encimarlos. */
+    private void applyFit() {
+        leftBase[0] = leftStick[0];
+        leftBase[1] = leftStick[1];
+        rightBase[0] = rightStick[0];
+        rightBase[1] = rightStick[1];
+        leverBase[0] = dpad[0];
+        leverBase[1] = dpad[1];
+        fitStick(leftStick, SmartFit.LEFT_STICK);
+        fitStick(rightStick, SmartFit.RIGHT_STICK);
+        if (arcade) fitStick(dpad, SmartFit.LEVER);
+        for (Button b : buttons) {
+            if (b.id >= MENU) continue;
+            float[] move = fit.offset(b.id, 0.5f);
+            float radius = Math.max(b.box.width(), b.box.height()) / 2;
+            for (float part = 1; part >= 0.5f; part -= 0.5f) {
+                float dx = move[0] * unit * part, dy = move[1] * unit * part;
+                if (fits(b, b.box.centerX() + dx, b.box.centerY() + dy, b.box.centerX(), b.box.centerY(), radius)) {
+                    b.box.offset(dx, dy);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void fitStick(float[] stick, int id) {
+        if (stick[2] == 0) return; // este control no lo usa
+        float[] move = fit.offset(id, 0.6f);
+        float x = stick[0] + move[0] * unit, y = stick[1] + move[1] * unit;
+        if (fits(null, x, y, stick[0], stick[1], stick[2] * 1.2f)) {
+            stick[0] = x;
+            stick[1] = y;
+        }
+    }
+
+    /** No puede quedar más cerca de otro botón de lo que permite su tamaño, ni salirse. */
+    private boolean fits(Button self, float x, float y, float fromX, float fromY, float radius) {
+        if (x < unit * 0.8f || x > getWidth() - unit * 0.8f || y < unit * 0.4f || y > getHeight() - unit * 0.4f) {
+            return false;
+        }
+        for (Button o : buttons) {
+            if (o == self) continue;
+            float other = Math.max(o.box.width(), o.box.height()) / 2;
+            double before = Math.hypot(fromX - o.box.centerX(), fromY - o.box.centerY());
+            double after = Math.hypot(x - o.box.centerX(), y - o.box.centerY());
+            if (after < Math.min(before, radius + other) - 1) return false;
+        }
+        return true;
+    }
+
+    /** Anota dónde cayó el dedo respecto a la posición original. */
+    private void learn(int owner, float x, float y) {
+        if (owner == OWNER_LSTICK) learnAt(SmartFit.LEFT_STICK, x, y, leftBase[0], leftBase[1]);
+        else if (owner == OWNER_RSTICK) learnAt(SmartFit.RIGHT_STICK, x, y, rightBase[0], rightBase[1]);
+        else if (owner == OWNER_DPAD && arcade) learnAt(SmartFit.LEVER, x, y, leverBase[0], leverBase[1]);
+        else if (owner == OWNER_BUTTONS) {
+            Button nearest = null;
+            float best = unit * 0.7f; // también cuentan los toques que casi aciertan
+            for (Button b : buttons) {
+                if (b.id >= MENU) continue;
+                float dx = Math.max(0, Math.max(b.box.left - x, x - b.box.right));
+                float dy = Math.max(0, Math.max(b.box.top - y, y - b.box.bottom));
+                float gap = (float) Math.hypot(dx, dy);
+                if (gap < best) {
+                    best = gap;
+                    nearest = b;
+                }
+            }
+            if (nearest != null) {
+                fit.touch(nearest.id, (x - nearest.homeX) / unit, (y - nearest.homeY) / unit);
+            }
+        }
+    }
+
+    private void learnAt(int id, float x, float y, float baseX, float baseY) {
+        float dx = (x - baseX) / unit, dy = (y - baseY) / unit;
+        if (Math.hypot(dx, dy) < 2.5) fit.touch(id, dx, dy);
+    }
+
     @Override
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
         float u = unit = Math.min(h / 10f, w / 19f);
@@ -248,13 +339,13 @@ final class PadView extends View implements SensorEventListener {
                 add(COMBO + i, cx + at[i] * u, top + 2.4f * u, 0.65f * u, 0.65f * u, true,
                         "C" + (i + 1), theme.accent);
             }
-            add(REC, cx + 2.5f * u, top + 0.8f * u, 0.9f * u, 0.5f * u, false, "REC", 0xffff4d5e);
         }
         float half = Math.max(1.2f * u, Math.min(2.6f * u, cx - 8.15f * u));
         if (!Options.gesturesOn(prefs) || football > 0) gestureBox.setEmpty();
         else if (arcade) gestureBox.set(6.5f * u, top + 4.4f * u, Math.max(7.9f * u, w - 10.7f * u), top + 9.6f * u);
         else gestureBox.set(cx - half, top + 5f * u, cx + half, top + 9.8f * u);
 
+        applyFit();
         leftHome[0] = leftStick[0];
         leftHome[1] = leftStick[1];
         rightHome[0] = rightStick[0];
@@ -262,6 +353,8 @@ final class PadView extends View implements SensorEventListener {
         leverHome[0] = dpad[0];
         leverHome[1] = dpad[1];
         add(MENU, cx, top + 0.8f * u, 1.1f * u, 0.5f * u, false, "MENÚ", theme.text);
+        // PARAR solo aparece mientras se graba (se empieza desde MENU).
+        if (recorded != null) add(REC, cx, top + 2.7f * u, 1.4f * u, 0.5f * u, false, "PARAR", 0xffff4d5e);
     }
 
     @Override
@@ -295,10 +388,10 @@ final class PadView extends View implements SensorEventListener {
         }
 
         for (Button b : buttons) {
-            boolean recording = b.id == REC && recorded != null;
-            boolean on = recording || (pressed & (1 << b.id)) != 0;
+            boolean on = b.id == REC || (pressed & (1 << b.id)) != 0;
+            boolean quiet = b.id == BACK || b.id == GUIDE || b.id == L3 || b.id == R3 || b.id == MENU;
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(on ? b.color : theme.card);
+            paint.setColor(on ? b.color : quiet ? 0 : theme.card);
             if (b.round) canvas.drawOval(b.box, paint);
             else canvas.drawRoundRect(b.box, unit * 0.35f, unit * 0.35f, paint);
             paint.setStyle(Paint.Style.STROKE);
@@ -307,16 +400,10 @@ final class PadView extends View implements SensorEventListener {
             if (b.round) canvas.drawOval(b.box, paint);
             else canvas.drawRoundRect(b.box, unit * 0.35f, unit * 0.35f, paint);
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(on ? theme.onAccent() : b.color);
-            paint.setTextSize(b.label.length() > 2 ? unit * 0.45f : unit * 0.7f);
-            float middle = b.box.centerY() - (paint.ascent() + paint.descent()) / 2;
-            if (b.sub != null) middle -= unit * 0.22f;
-            canvas.drawText(recording ? "PARAR" : b.label, b.box.centerX(), middle, paint);
-            if (b.sub != null) {
-                paint.setColor(on ? theme.onAccent() : theme.soft);
-                paint.setTextSize(unit * 0.34f);
-                canvas.drawText(b.sub, b.box.centerX(), middle + unit * 0.5f, paint);
-            }
+            paint.setColor(on ? theme.onAccent() : quiet ? theme.soft : b.color);
+            paint.setTextSize(b.label.length() > 2 ? unit * 0.45f : quiet ? unit * 0.55f : unit * 0.7f);
+            canvas.drawText(b.label, b.box.centerX(),
+                    b.box.centerY() - (paint.ascent() + paint.descent()) / 2, paint);
         }
 
         if (arcade) {
@@ -338,6 +425,7 @@ final class PadView extends View implements SensorEventListener {
         paint.setTextSize(unit * 0.45f);
         canvas.drawText(recorded != null ? "Grabando…" : status, getWidth() / 2f,
                 (getHeight() - 10 * unit) / 2 + 1.68f * unit, paint);
+        if (cheering) drawCheers(canvas);
         if (SystemClock.uptimeMillis() < welcomeUntil) drawWelcome(canvas);
     }
 
@@ -429,7 +517,23 @@ final class PadView extends View implements SensorEventListener {
 
         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
             float x = e.getX(index), y = e.getY(index);
+            if (tapCheer(x, y)) return true;
             for (Button b : buttons) {
+                if (b.id == SIDE && b.box.contains(x, y)) {
+                    haptics.tap();
+                    defending = !defending;
+                    onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight());
+                    invalidate();
+                    return true;
+                }
+                if (b.id == CHEER && b.box.contains(x, y)) {
+                    haptics.tap();
+                    cheering = !cheering;
+                    removeCallbacks(closeCheers);
+                    if (cheering) postDelayed(closeCheers, 8000);
+                    invalidate();
+                    return true;
+                }
                 if (b.id == MENU && b.box.contains(x, y)) {
                     release();
                     onMenu.run();
@@ -473,6 +577,7 @@ final class PadView extends View implements SensorEventListener {
                 }
             }
             owners.put(e.getPointerId(index), owner);
+            learn(owner, x, y);
         }
         if (action == MotionEvent.ACTION_CANCEL) {
             release();
@@ -534,7 +639,9 @@ final class PadView extends View implements SensorEventListener {
                 }
             } else {
                 for (Button b : buttons) {
-                    if (b.id != MENU && b.id != REC && touches(b, x, y)) now |= 1 << b.id;
+                    if (b.id != MENU && b.id != REC && b.id != SIDE && b.id != CHEER && touches(b, x, y)) {
+                        now |= 1 << b.id;
+                    }
                 }
             }
         }
@@ -575,6 +682,109 @@ final class PadView extends View implements SensorEventListener {
         haptics.tap();
     }
 
+    // ---- Celebraciones ----
+
+    // Comandos de EA FC según fifplay (FC 27). eFootball no los tiene documentados.
+    private static final String[] FIFA_CHEERS = {"Dedo en la boca", "Brazos abiertos", "Muñeca", "Avioncito",
+            "Señal al cielo", "Brazo arriba", "Señalar", "La del jugador"};
+
+    private static List<int[]> hold(int id) {
+        List<int[]> steps = new ArrayList<>();
+        steps.add(new int[]{1 << id, 1500});
+        return steps;
+    }
+
+    private static List<int[]> tapHold(int id) {
+        List<int[]> steps = new ArrayList<>();
+        steps.add(new int[]{1 << id, 80});
+        steps.add(new int[]{0, 80});
+        steps.add(new int[]{1 << id, 1500});
+        return steps;
+    }
+
+    private static List<int[]> fifaCheer(int index) {
+        switch (index) {
+            case 0: return hold(X);
+            case 1: return tapHold(X);
+            case 2: return tapHold(Y);
+            case 3: return hold(R3);
+            case 4: return hold(RIGHT_UP);
+            case 5: return hold(B);
+            case 6: return tapHold(B);
+            default:
+                List<int[]> steps = new ArrayList<>();
+                steps.add(new int[]{1 << A, 120});
+                return steps;
+        }
+    }
+
+    /** Nombres a mostrar: los de FIFA, o tus combos grabados en eFootball. */
+    private List<String> cheerNames() {
+        List<String> names = new ArrayList<>();
+        if (football == 1) {
+            for (String n : FIFA_CHEERS) names.add(n);
+        } else {
+            for (int i = 0; i < Options.COMBOS; i++) {
+                if (Options.combosOn(prefs) && !Options.empty(prefs, i)) names.add("Celebración C" + (i + 1));
+            }
+        }
+        return names;
+    }
+
+    /** Panel que no tapa los botones de abajo: un toque y celebra. */
+    private void drawCheers(Canvas canvas) {
+        List<String> names = cheerNames();
+        float cx = getWidth() / 2f, top = (getHeight() - 10 * unit) / 2;
+        cheers.clear();
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextSize(unit * 0.4f);
+        if (names.isEmpty()) {
+            paint.setColor(0xee101830);
+            canvas.drawRoundRect(new RectF(cx - 7 * unit, top + 3.4f * unit, cx + 7 * unit, top + 4.8f * unit),
+                    unit * 0.3f, unit * 0.3f, paint);
+            paint.setColor(0xffffffff);
+            canvas.drawText("Activa los combos y graba tu celebración desde MENÚ", cx, top + 4.25f * unit, paint);
+            return;
+        }
+        for (int i = 0; i < names.size(); i++) {
+            float x = cx + (i % 4 - 1.5f) * 3.5f * unit, y = top + 3.9f * unit + (i / 4) * 1.3f * unit;
+            RectF box = new RectF(x - 1.65f * unit, y - 0.55f * unit, x + 1.65f * unit, y + 0.55f * unit);
+            cheers.add(box);
+            paint.setColor(0xee101830);
+            canvas.drawRoundRect(box, unit * 0.3f, unit * 0.3f, paint);
+            paint.setColor(0xffffffff);
+            canvas.drawText(names.get(i), x, y + unit * 0.14f, paint);
+        }
+    }
+
+    private final Runnable closeCheers = () -> {
+        cheering = false;
+        invalidate();
+    };
+
+    private boolean tapCheer(float x, float y) {
+        if (!cheering) return false;
+        for (int i = 0; i < cheers.size(); i++) {
+            if (!cheers.get(i).contains(x, y)) continue;
+            haptics.tap();
+            cheering = false;
+            if (football == 1) {
+                playSteps(fifaCheer(i));
+            } else {
+                int found = -1;
+                for (int c = 0; c < Options.COMBOS; c++) {
+                    if (!Options.empty(prefs, c) && ++found == i) {
+                        play(c);
+                        break;
+                    }
+                }
+            }
+            invalidate();
+            return true;
+        }
+        return false;
+    }
+
     // ---- Gestos ----
 
     private final Runnable clearTrail = () -> {
@@ -604,8 +814,12 @@ final class PadView extends View implements SensorEventListener {
     // ---- Reproducir y grabar combos ----
 
     private void play(int combo) {
+        playSteps(Options.steps(prefs, combo));
+    }
+
+    private void playSteps(List<int[]> steps) {
         if (playing != null) return;
-        playing = Options.steps(prefs, combo);
+        playing = steps;
         step = 0;
         playStep.run();
     }
@@ -627,12 +841,18 @@ final class PadView extends View implements SensorEventListener {
         }
     };
 
+    /** Lo llama el MENU. */
+    void startRecording() {
+        if (recorded == null) toggleRecording();
+    }
+
     private void toggleRecording() {
         haptics.tap();
         if (recorded == null) {
             recorded = new ArrayList<>();
             recordMask = 0;
             recordStart = recordAt = SystemClock.uptimeMillis();
+            onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight());
             invalidate();
             return;
         }
@@ -640,6 +860,8 @@ final class PadView extends View implements SensorEventListener {
         if (recordMask != 0) steps.add(new int[]{recordMask, duration(SystemClock.uptimeMillis())});
         recorded = null;
         release();
+        onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight());
+        invalidate();
         if (steps.isEmpty()) return;
         String[] slots = new String[Options.COMBOS];
         for (int i = 0; i < slots.length; i++) {
@@ -685,6 +907,7 @@ final class PadView extends View implements SensorEventListener {
     @Override
     protected void onDetachedFromWindow() {
         if (sensors != null) sensors.unregisterListener(this);
+        fit.save();
         release();
         super.onDetachedFromWindow();
     }
@@ -760,6 +983,6 @@ final class PadView extends View implements SensorEventListener {
         link.lx = Math.round(lx * 32767);
         link.ly = Math.round(ly * 32767);
         link.rx = Math.round(rightX * 32767);
-        link.ry = Math.round(rightY * 32767);
+        link.ry = (all & (1 << RIGHT_UP)) != 0 ? 32767 : Math.round(rightY * 32767);
     }
 }

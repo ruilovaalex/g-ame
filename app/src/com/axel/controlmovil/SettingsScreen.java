@@ -18,7 +18,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-/** Menú de ajustes: stick flotante, vibración y botones combo. */
+/** Ajustes repartidos en cuatro pestanas para no abrumar. */
 final class SettingsScreen extends ScrollView {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final SharedPreferences prefs;
@@ -51,15 +51,37 @@ final class SettingsScreen extends ScrollView {
         canvas.restore();
     }
 
+    private static final String[] TABS = {"General", "Control", "Vibración", "Combos"};
+    private int tab;
+
     private void build() {
         box.removeAllViews();
+        // Una sola barra: volver y las cuatro pestañas.
+        LinearLayout top = row();
         Button back = pill("◀  Volver", false);
         back.setOnClickListener(v -> onBack.run());
-        box.addView(back, new LinearLayout.LayoutParams(dp(140), dp(40)));
-        TextView heading = label("AJUSTES", 24, theme.text, true);
-        Icons.put(heading, "ajustes", 36);
-        box.addView(heading);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(40), 1);
+        p.rightMargin = dp(20);
+        top.addView(back, p);
+        for (int i = 0; i < TABS.length; i++) {
+            int index = i;
+            Button b = pill(TABS[i], tab == i);
+            b.setOnClickListener(v -> {
+                tab = index;
+                build();
+                scrollTo(0, 0);
+            });
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, dp(40), 1);
+            q.rightMargin = dp(6);
+            top.addView(b, q);
+        }
+        if (tab == 0) general();
+        else if (tab == 1) controlTab();
+        else if (tab == 2) vibrationTab();
+        else combosTab();
+    }
 
+    private void general() {
         section("Tu nombre", "Así te verá la PC. Se aplica al volver a conectar.", "app");
         EditText name = new EditText(getContext());
         name.setSingleLine();
@@ -98,6 +120,14 @@ final class SettingsScreen extends ScrollView {
         for (int id : new int[]{0, 1, 2, 3, 4, 5, 20, 21}) {
             chip(shakes, Options.label(id, psNames), shake == id, () -> prefs.edit().putInt("shake", id).apply());
         }
+    }
+
+    private void controlTab() {
+        section("Stick flotante", "El stick aparece donde pones el dedo.", "stick");
+        boolean floating = Options.floating(prefs);
+        LinearLayout row = row();
+        chip(row, "Activado", floating, () -> prefs.edit().putBoolean("floating", true).apply());
+        chip(row, "Fijo", !floating, () -> prefs.edit().putBoolean("floating", false).apply());
 
         if (prefs.getInt("mode", HomeScreen.XBOX) == HomeScreen.ARCADE) {
             section("Palanca arcade", "Si el juego no responde a la palanca, cambia a Stick.", "stick");
@@ -116,20 +146,17 @@ final class SettingsScreen extends ScrollView {
             chip(sprints, "Solo con CORRER", !sprint, () -> prefs.edit().putBoolean("autoSprint", false).apply());
         }
 
-        section("Vibración por botón", "Cada botón se siente distinto: corto, largo, doble o triple.", "vibracion");
-        boolean perButton = Options.buzzPerButton(prefs);
-        LinearLayout buzzes = row();
-        chip(buzzes, "Distinta", perButton, () -> prefs.edit().putBoolean("buzzButtons", true).apply());
-        chip(buzzes, "Igual en todos", !perButton, () -> prefs.edit().putBoolean("buzzButtons", false).apply());
+        section("Control inteligente", "Aprende dónde caen tus dedos y acomoda un poco los botones la próxima vez.", "ajustes");
+        boolean smart = Options.smartFit(prefs);
+        LinearLayout smarts = row();
+        chip(smarts, "Activado", smart, () -> prefs.edit().putBoolean("smartFit", true).apply());
+        chip(smarts, "Apagado", !smart, () -> prefs.edit().putBoolean("smartFit", false).apply());
+        chip(smarts, "Volver a lo original", false, () -> SmartFit.reset(prefs));
+    }
 
-        section("Stick flotante", "El stick aparece donde pones el dedo.", "stick");
-        boolean floating = Options.floating(prefs);
-        LinearLayout row = row();
-        chip(row, "Activado", floating, () -> prefs.edit().putBoolean("floating", true).apply());
-        chip(row, "Fijo", !floating, () -> prefs.edit().putBoolean("floating", false).apply());
-
+    private void vibrationTab() {
         section("Vibración", "Al tocar los botones y cuando lo pide el juego.", "vibracion");
-        row = row();
+        LinearLayout row = row();
         String[] levels = {"Apagada", "Baja", "Media", "Alta"};
         for (int i = 0; i < levels.length; i++) {
             int level = i;
@@ -140,9 +167,17 @@ final class SettingsScreen extends ScrollView {
             });
         }
 
+        section("Vibración por botón", "Cada botón se siente distinto: corto, largo, doble o triple.", "vibracion");
+        boolean perButton = Options.buzzPerButton(prefs);
+        LinearLayout buzzes = row();
+        chip(buzzes, "Distinta", perButton, () -> prefs.edit().putBoolean("buzzButtons", true).apply());
+        chip(buzzes, "Igual en todos", !perButton, () -> prefs.edit().putBoolean("buzzButtons", false).apply());
+    }
+
+    private void combosTab() {
         section("Botones combo", "Un toque pulsa varios botones. Algunos juegos en línea los prohíben.", "combo");
         boolean on = Options.combosOn(prefs);
-        row = row();
+        LinearLayout row = row();
         chip(row, "Apagados", !on, () -> prefs.edit().putBoolean("combos", false).apply());
         chip(row, "Activados", on, () -> prefs.edit().putBoolean("combos", true).apply());
         if (!on) return;

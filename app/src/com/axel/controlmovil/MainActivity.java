@@ -8,6 +8,8 @@ import android.view.View;
 import android.view.WindowManager;
 
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private SharedPreferences prefs;
@@ -149,17 +151,29 @@ public class MainActivity extends Activity {
 
     /** MENÚ no desconecta; solo la opción "Desconectar" corta la conexión. */
     private void gameMenu() {
-        String[] items = {"Continuar", "Cambiar de control", "Ajustes", "Ir al inicio (sigues conectado)",
-                "Desconectar"};
+        List<String> items = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        items.add("Continuar");
+        actions.add(this::immersive);
+        items.add("Cambiar de control");
+        actions.add(this::chooseControl);
+        PadView current = pad;
+        if (current != null && Options.combosOn(prefs)) {
+            items.add("Grabar un combo");
+            actions.add(() -> {
+                immersive();
+                current.startRecording();
+            });
+        }
+        items.add("Ajustes");
+        actions.add(this::gameSettings);
+        items.add("Ir al inicio (sigues conectado)");
+        actions.add(this::showHome);
+        items.add("Desconectar");
+        actions.add(this::hangUp);
         new AlertDialog.Builder(this)
                 .setTitle("Menú")
-                .setItems(items, (dialog, which) -> {
-                    if (which == 1) chooseControl();
-                    else if (which == 2) gameSettings();
-                    else if (which == 3) showHome();
-                    else if (which == 4) hangUp();
-                    else immersive();
-                })
+                .setItems(items.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
                 .show();
     }
 

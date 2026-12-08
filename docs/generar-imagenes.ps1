@@ -47,7 +47,8 @@ function Draw-Button($g, $cx, $cy, $hw, $hh, $round, $label, $color, $u) {
   $x = $cx - $hw; $y = $cy - $hh
   if ($round) { $path = New-Object Drawing.Drawing2D.GraphicsPath; $path.AddEllipse($x, $y, 2 * $hw, 2 * $hh) }
   else { $path = New-Round $x $y (2 * $hw) (2 * $hh) (0.35 * $u) }
-  $g.FillPath((Brush ([Drawing.Color]::FromArgb(28, 255, 255, 255))), $path)
+  $quiet = @('BACK', 'SHARE', 'L3', 'R3', 'MENU', 'PS', [string][char]0x25CE) -contains $label
+  if ($quiet) { $color = Rgb '#9fbbe6' } else { $g.FillPath((Brush ([Drawing.Color]::FromArgb(28, 255, 255, 255))), $path) }
   $g.DrawPath((Pen ([Drawing.Color]::FromArgb(90, 255, 255, 255)) (0.06 * $u)), $path)
   $size = if ($label.Length -gt 2) { 0.42 * $u } else { 0.64 * $u }
   Write-Center $g $label $size $color $cx $cy
@@ -102,7 +103,6 @@ function Draw-Pad($file, $ps, $top, $bottom, $accent) {
   Draw-Button $g ($w - 5.6 * $u) (5.2 * $u) (0.6 * $u) (0.6 * $u) $true 'R3' $white $u
   Draw-Button $g ($cx - 4.2 * $u) (2.4 * $u) (0.65 * $u) (0.65 * $u) $true 'C1' $acc $u
   Draw-Button $g ($cx - 2.5 * $u) (2.4 * $u) (0.65 * $u) (0.65 * $u) $true 'C2' $acc $u
-  Draw-Button $g ($cx + 2.5 * $u) (0.8 * $u) (0.9 * $u) (0.5 * $u) $false 'REC' (Rgb '#ff4d5e') $u
   Draw-Button $g $cx (0.8 * $u) (1.1 * $u) (0.5 * $u) $false 'MENU' $white $u
   Write-Center $g 'Jugador 1' (0.45 * $u) (Rgb '#9fbbe6') $cx (1.55 * $u) 'Regular'
   $bmp.Save((Join-Path $out $file)); $g.Dispose(); $bmp.Dispose()
@@ -160,22 +160,18 @@ function Draw-Football($file, $top, $bottom, $accent) {
   $cross.FillMode = 'Winding'
   $g.FillPath((Brush ([Drawing.Color]::FromArgb(75, 255, 255, 255))), $cross)
 
-  $acute = [string][char]0x00F3
   foreach ($b in @(
-      @(4.3, 7.9, 1.5, 'TIRO', 'entrada', $red), @(7.3, 8.1, 1.25, 'PASE', 'contener', $green),
-      @(4.6, 4.9, 1.2, 'HUECO', 'portero', $yellow), @(1.7, 6.1, 1.2, 'CENTRO', 'barrida', $blue),
-      @(1.4, 8.6, 1.25, 'CORRER', '', $white))) {
-    $bx = $w - $b[0] * $u; $by = $b[1] * $u; $br = $b[2] * $u
-    Draw-Button $g $bx $by $br $br $true ' ' $white $u
-    $dy = if ($b[4]) { 0.2 * $u } else { 0 }
-    Write-Center $g $b[3] (0.45 * $u) $b[5] $bx ($by - $dy)
-    if ($b[4]) { Write-Center $g $b[4] (0.34 * $u) $soft $bx ($by + 0.32 * $u) 'Regular' }
+      @(4.3, 7.9, 1.5, 'TIRO', $red), @(7.3, 8.1, 1.25, 'PASE', $green), @(4.6, 4.9, 1.2, 'HUECO', $yellow),
+      @(1.7, 6.1, 1.2, 'CENTRO', $blue), @(1.4, 8.6, 1.25, 'CORRER', $white))) {
+    $bx = $w - $b[0] * $u; $br = $b[2] * $u
+    Draw-Button $g $bx ($b[1] * $u) $br $br $true $b[3] $b[4] $u
   }
+  Draw-Button $g ($w / 2 - 2.9 * $u) (0.8 * $u) (1.3 * $u) (0.5 * $u) $false 'ATAQUE' $green $u
+  Draw-Button $g ($w / 2 + 2.9 * $u) (0.8 * $u) (1.4 * $u) (0.5 * $u) $false 'CELEBRAR' $yellow $u
   Draw-Button $g (1.9 * $u) $u (1.6 * $u) (0.7 * $u) $false 'CUBRIR' $white $u
-  Draw-Button $g (1.9 * $u) (2.6 * $u) (1.6 * $u) (0.65 * $u) $false 'CAMBIAR' $white $u
+  Draw-Button $g (1.9 * $u) (2.6 * $u) (1.6 * $u) (0.65 * $u) $false 'DESMARQUE' $white $u
   Draw-Button $g ($w - 1.9 * $u) (2.6 * $u) (1.6 * $u) (0.65 * $u) $false 'EFECTO' $white $u
   Draw-Button $g ($w - 1.7 * $u) $u (1.3 * $u) (0.6 * $u) $false 'START' $white $u
-  Draw-Button $g ($w - 4.8 * $u) $u (1.0 * $u) (0.55 * $u) $false 'BACK' $white $u
   $cx = $w / 2
   Draw-Button $g $cx (0.8 * $u) (1.1 * $u) (0.5 * $u) $false 'MENU' $white $u
   Write-Center $g 'Jugador 1' (0.45 * $u) $soft $cx (1.55 * $u) 'Regular'

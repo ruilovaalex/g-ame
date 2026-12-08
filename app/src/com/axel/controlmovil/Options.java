@@ -56,6 +56,10 @@ final class Options {
         return p.getBoolean("autoSprint", true);
     }
 
+    static boolean smartFit(SharedPreferences p) {
+        return p.getBoolean("smartFit", true);
+    }
+
     static boolean autoPause(SharedPreferences p) {
         return p.getBoolean("autopause", true);
     }

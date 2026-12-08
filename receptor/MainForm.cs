@@ -19,6 +19,35 @@ record Theme(string Name, Color Top, Color Bottom, Color Accent, Color Text, Col
     }
 }
 
+/// <summary>Dos notas propias, generadas al vuelo: suben al entrar y bajan al salir.</summary>
+static class Chime
+{
+    static readonly System.Media.SoundPlayer joined = Make(660, 990), left = Make(660, 440);
+
+    public static void Play(bool entering) => (entering ? joined : left).Play();
+
+    static System.Media.SoundPlayer Make(double first, double second)
+    {
+        const int rate = 22050, note = rate / 8;
+        var data = new MemoryStream();
+        var w = new BinaryWriter(data);
+        w.Write("RIFF"u8); w.Write(36 + note * 4); w.Write("WAVEfmt "u8);
+        w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(rate); w.Write(rate * 2);
+        w.Write((short)2); w.Write((short)16); w.Write("data"u8); w.Write(note * 4);
+        foreach (double hz in new[] { first, second })
+            for (int i = 0; i < note; i++)
+            {
+                // Entrada suave y caida, para que no haga "clic".
+                double volume = Math.Min(1, i / 200.0) * (1 - (double)i / note);
+                w.Write((short)(Math.Sin(2 * Math.PI * hz * i / rate) * volume * 9000));
+            }
+        data.Position = 0;
+        var player = new System.Media.SoundPlayer(data);
+        player.Load();
+        return player;
+    }
+}
+
 sealed class MainForm : Form
 {
     const int W = 460, H = 620;
@@ -39,6 +68,8 @@ sealed class MainForm : Form
     readonly NotifyIcon? tray;
     Snapshot state;
     int theme;
+    bool sound = true;
+    readonly bool[] present = new bool[Server.MaxPlayers];
     float time;
     int? lastRequest;
     string address = "";
@@ -56,7 +87,13 @@ sealed class MainForm : Form
         AutoScaleMode = AutoScaleMode.None;
         ClientSize = new Size(W * DeviceDpi / 96, H * DeviceDpi / 96);
         Icon = MakeIcon();
-        if (File.Exists(settings) && int.TryParse(File.ReadAllText(settings), out int t)) theme = Math.Clamp(t, 0, Theme.All.Length - 1);
+        // ajustes.txt: "tema sonido".
+        if (File.Exists(settings))
+        {
+            var parts = File.ReadAllText(settings).Split(' ');
+            if (int.TryParse(parts[0], out int t)) theme = Math.Clamp(t, 0, Theme.All.Length - 1);
+            sound = parts.Length < 2 || parts[1] != "0";
+        }
     }
 
     public MainForm(Server server) : this(server, server.State)
@@ -82,6 +119,14 @@ sealed class MainForm : Form
     void Tick()
     {
         state = server!.State;
+        // Aviso sonoro cuando entra o sale un jugador, tambien minimizado.
+        for (int i = 0; i < Server.MaxPlayers; i++)
+        {
+            bool here = state.Players[i] != null;
+            if (here == present[i]) continue;
+            present[i] = here;
+            if (sound) Chime.Play(here);
+        }
         if (state.Pending?.Id is int id && id != lastRequest)
         {
             lastRequest = id;
@@ -144,6 +189,8 @@ sealed class MainForm : Form
         if (server == null) address = "192.168.1.10";
         else if (now - addressAt > 5000) { addressAt = now; address = string.Join("  ", Server.Addresses()); }
         Write(g, $"{(server == null ? "MI-PC" : Environment.MachineName)}  ·  {(address.Length > 0 ? address : "sin red")}", 9.5f, FontStyle.Regular, t.Soft, 96, 66);
+
+        Button(g, t, new RectangleF(W - 122, 30, 98, 26), sound ? "Sonido: sí" : "Sonido: no", false, ToggleSound);
 
         float y = 92;
         if (state.Pending is { } request)
@@ -226,7 +273,19 @@ sealed class MainForm : Form
     void SetTheme(int index)
     {
         theme = index;
-        try { File.WriteAllText(settings, index.ToString()); }
+        SaveSettings();
+    }
+
+    void ToggleSound()
+    {
+        sound = !sound;
+        SaveSettings();
+        if (sound) Chime.Play(true);
+    }
+
+    void SaveSettings()
+    {
+        try { File.WriteAllText(settings, $"{theme} {(sound ? 1 : 0)}"); }
         catch (IOException) { }
     }
 

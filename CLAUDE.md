@@ -5,7 +5,7 @@ Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 ## Qué es
 El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
 
-Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.9**.
+Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.10**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.
@@ -14,6 +14,13 @@ Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta c
 - Commits y pull requests **sin** líneas `Co-Authored-By` ni atribución a Claude.
 - Pedir permiso antes de descargar o instalar algo (nombre, origen y peso) y decir si se puede desinstalar.
 - El Bluetooth está aplazado: no empezarlo hasta que lo pida.
+
+## Diseño (pedido por Axel)
+Actuar como diseñador profesional: interfaz intuitiva y sin saturar.
+- En el control solo va lo que se usa jugando; lo demás, en MENÚ o en Ajustes.
+- Botones secundarios (Back, Guide, L3, R3, MENÚ) discretos.
+- Ajustes se reparten en pestañas: General, Control, Vibración y Combos.
+- Antes de añadir un botón a la pantalla, ver si cabe en el menú.
 
 ## Iconos
 `docs/iconos/hoja.png` es la hoja original (3x3). `docs\recortar-iconos.ps1` genera `docs/iconos/` (portada y receptor) y `app/res/drawable-nodpi/` (app).
@@ -37,6 +44,7 @@ Cada versión: subir `versionCode`, `versionName` y `<Version>` del receptor, an
 | `app/src/.../Link.java` | Envío del control y búsqueda de la PC |
 | `app/src/.../DeskLink.java`, `DeskScreen.java` | Mouse y teclado |
 | `app/src/.../PadView.java` | Dibujo del control y toques |
+| `app/src/.../SmartFit.java` | Aprende donde caen los dedos y acomoda botones |
 | `app/src/.../HomeScreen.java`, `Theme.java` | Inicio y temas |
 | `receptor/` | WinForms en .NET 10. `Server.cs` (red y permisos), `Player.cs` (control virtual), `Desktop.cs` (SendInput), `MainForm.cs` (ventana) |
 | `app/src/.../SettingsScreen.java`, `Options.java`, `Haptics.java` | Ajustes: nombre, pausa, agitar, combos, gestos, stick flotante y vibración |

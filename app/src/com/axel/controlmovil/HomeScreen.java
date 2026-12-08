@@ -111,7 +111,7 @@ final class HomeScreen extends LinearLayout {
             themes.addView(b, p);
         }
         right.addView(themes);
-        Button gear = pill("Ajustes: stick, vibración y combos", false);
+        Button gear = pill("Ajustes", false);
         gear.setOnClickListener(v -> settings.run());
         Icons.put(gear, "ajustes", 30);
         gear.setPadding(dp(12), 0, dp(12), 0);
