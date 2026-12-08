@@ -142,6 +142,16 @@ Los números son los que se le dieron a Axel para elegir.
 - [ ] 33. Historial en pantalla de los últimos botones, para practicar.
 - [ ] 34. Entrenador de combos: muestra el combo y dice si salió.
 - [ ] 35. Control simple para quien no sabe jugar: palanca y 2 botones.
+- [ ] 36. Saber qué celular eres: vibra una vez el jugador 1 y dos veces el 2.
+- [ ] 37. "Buscar control": desde la PC haces sonar y vibrar un celular.
+- [ ] 38. Chuleta de ataques: tus notas de combos de cada juego en la pantalla del control.
+- [ ] 39. Resumen al terminar: botones más usados y quién presionó más rápido.
+- [ ] 40. Turnos con cronómetro para pasarse el control entre amigos.
+- [ ] 41. Tiempo límite de juego, para niños.
+- [ ] 42. La pantalla del control destella cuando el juego vibra fuerte.
+- [ ] 43. Oír el sonido de la PC en el celular con audífonos (puede tener algo de retraso).
+- [ ] 44. Pasar fotos y archivos del celular a la PC.
+- [ ] 45. Control accesible: botones que quedan presionados y todo a un solo lado.
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
 - [ ] Giroscopio para apuntar.

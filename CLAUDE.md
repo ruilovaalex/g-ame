@@ -22,6 +22,12 @@ Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta c
 El repositorio es público. Antes de hacer commit en una copia nueva: `git config user.email 188242738+ruilovaalex@users.noreply.github.com` (solo en este repositorio).
 
 ## Versiones
+Numeración como en los videojuegos (pedido por Axel):
+- `0.8.1`, `0.8.2`: arreglos y cambios pequeños.
+- `0.9`, `0.10`: funciones nuevas.
+- `1.0`: cuando Axel dé el programa por completo.
+
+`versionCode` sube en 1 en cada publicación, sea grande o pequeña. La etiqueta es `vX.Y` o `vX.Y.Z`.
 Cada versión: subir `versionCode`, `versionName` y `<Version>` del receptor, anotar en `CHANGELOG.md`, marcar en `PENDIENTES.md`, etiqueta `vX.Y` y Release con `G-AME.apk` y `G-AME-Receptor.zip`.
 
 ## Estructura
