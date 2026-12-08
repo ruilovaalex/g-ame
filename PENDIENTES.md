@@ -36,6 +36,15 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
+## Elegidas para la próxima versión
+- [ ] **Stick dentro de los combos** (hoy solo usan la cruceta).
+- [ ] **QR en el receptor** para descargar la app.
+- [ ] **Probador de botones** en el receptor.
+- [ ] **Arranque y sonidos estilo PS2** (propios, sin copiar los originales).
+- [ ] **Grabar combos jugando**, con sus tiempos.
+- [ ] **Fondo con foto propia** como tema.
+- [ ] **Conexión cifrada** entre app y receptor (cambia la versión del protocolo).
+
 ## Mejoras de uso elegidas
 - [ ] **Instalador:** un solo archivo para el receptor y lo que necesita (.NET 10 y ViGEmBus).
 - [ ] **Indicador de señal:** mostrar la demora para saber si el problema es el Wi-Fi.
@@ -43,6 +52,10 @@ Listas en el código; falta que Axel las pruebe en su celular.
 
 ## Guardadas (no por ahora)
 No están descartadas; no empezarlas hasta que Axel las pida.
+- [ ] **Modo retro** (NES, SNES, Sega).
+- [ ] **Modo zurdo.**
+- [ ] **Gua de primera vez.**
+- [ ] **Versión en inglés.**
 - [ ] **Perfiles por juego:** guardar botones, tema y modo.
 - [ ] **Turbo:** mantener presionado repite el botón.
 - [ ] **Volante con inclinación** para juegos de carreras.
