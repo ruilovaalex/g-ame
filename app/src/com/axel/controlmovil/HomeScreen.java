@@ -46,7 +46,9 @@ final class HomeScreen extends LinearLayout {
         setPadding(dp(28), dp(16), dp(28), dp(16));
 
         LinearLayout left = column();
-        left.addView(label("G-AME", 32, theme.text, true));
+        TextView title = label("G-AME", 32, theme.text, true);
+        Icons.put(title, "app", 52);
+        left.addView(title);
         status = label("Buscando tu PC…", 14, theme.soft, false);
         left.addView(status);
         found = column();
@@ -65,6 +67,8 @@ final class HomeScreen extends LinearLayout {
         for (int i = 0; i < modes.length; i++) {
             int mode = i;
             Button b = pill(modes[i], prefs.getInt("mode", XBOX) == i);
+            Icons.put(b, new String[]{"modo_a", "modo_b", "mouse"}[i], 34);
+            b.setPadding(dp(12), 0, dp(12), 0);
             b.setOnClickListener(v -> {
                 prefs.edit().putInt("mode", mode).apply();
                 restyle.run();
@@ -87,6 +91,8 @@ final class HomeScreen extends LinearLayout {
         right.addView(themes);
         Button gear = pill("Ajustes: stick, vibración y combos", false);
         gear.setOnClickListener(v -> settings.run());
+        Icons.put(gear, "ajustes", 30);
+        gear.setPadding(dp(12), 0, dp(12), 0);
         right.addView(gear, spaced(40));
         ScrollView options = new ScrollView(context);
         options.addView(right);
@@ -170,6 +176,8 @@ final class HomeScreen extends LinearLayout {
         for (String[] pc : pcs) {
             Button b = pill("Conectar a " + pc[0], true);
             b.setTextSize(18);
+            Icons.put(b, "jugadores", 48);
+            b.setPadding(dp(16), 0, dp(16), 0);
             b.setOnClickListener(v -> connector.connect(pc[0], pc[1]));
             found.addView(b, spaced(64));
         }

@@ -1,5 +1,8 @@
 # Versiones de G-AME
 
+## 0.5
+- Iconos nuevos estilo PS2 en la app, el receptor y la portada.
+
 ## 0.4
 - El proyecto pasa a llamarse **G-AME**.
 - Botones combo (hasta 4, a la vez o en secuencia), apagados por defecto y configurables en Ajustes.

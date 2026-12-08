@@ -27,16 +27,16 @@
 
 ## Lo que hace
 
-| | |
-|---|---|
-| 🎮 **Dos diseños** | Xbox y PlayStation, reconocidos como controles reales |
-| 👥 **2 jugadores** | Un celular por jugador |
-| ⚡ **Un toque** | La app encuentra tu PC; la primera vez pulsas *Permitir* |
-| 🕹️ **Stick flotante** | Aparece donde pones el dedo |
-| 🔁 **Botones combo** | Hasta 4, a la vez o en secuencia. Apagados hasta que los actives |
-| 📳 **Vibración a tu gusto** | Apagada, baja, media o alta |
-| 🖱️ **Mouse y teclado** | Para manejar la PC desde el sofá |
-| 🎨 **3 temas** | Ondas, Cristal y Plata |
+| | | |
+|:---:|---|---|
+| <img src="docs/iconos/modo_b.png" width="44" alt=""> | **Dos diseños** | Xbox y PlayStation, reconocidos como controles reales |
+| <img src="docs/iconos/jugadores.png" width="44" alt=""> | **2 jugadores** | Un celular por jugador |
+| <img src="docs/iconos/app.png" width="44" alt=""> | **Un toque** | La app encuentra tu PC; la primera vez pulsas *Permitir* |
+| <img src="docs/iconos/stick.png" width="44" alt=""> | **Stick flotante** | Aparece donde pones el dedo |
+| <img src="docs/iconos/combo.png" width="44" alt=""> | **Botones combo** | Hasta 4, a la vez o en secuencia. Apagados hasta que los actives |
+| <img src="docs/iconos/vibracion.png" width="44" alt=""> | **Vibración a tu gusto** | Apagada, baja, media o alta |
+| <img src="docs/iconos/mouse.png" width="44" alt=""> | **Mouse y teclado** | Para manejar la PC desde el sofá |
+| <img src="docs/iconos/ajustes.png" width="44" alt=""> | **3 temas** | Ondas, Cristal y Plata |
 
 ## El receptor
 

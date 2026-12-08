@@ -118,6 +118,13 @@ foreach ($i in 0..3) {
 Write-Center $g 'G-AME' 190 (Rgb '#f2f8ff') 800 250
 Write-Center $g 'Tu celular es el control de tu PC' 40 (Rgb '#4fc3ff') 800 392 'Regular'
 Write-Center $g ('Xbox  ' + [char]0x00B7 + '  PlayStation  ' + [char]0x00B7 + '  Mouse y teclado  ' + [char]0x00B7 + '  2 jugadores') 28 (Rgb '#9fbbe6') 800 462 'Regular'
+$g.InterpolationMode = 'HighQualityBicubic'
+foreach ($item in @(@('modo_a', 130), @('modo_b', 1240))) {
+  $halo = Brush ([Drawing.Color]::FromArgb(40, 255, 255, 255))
+  $g.FillEllipse($halo, $item[1] - 5, 140, 240, 240)
+  $img = [Drawing.Image]::FromFile((Join-Path $PSScriptRoot "iconos\$($item[0]).png"))
+  $g.DrawImage($img, $item[1], 145, 230, 230); $img.Dispose()
+}
 $bmp.Save((Join-Path $out 'banner.png')); $g.Dispose(); $bmp.Dispose()
 
 Draw-Pad 'control-xbox.png' $false '#0a2a6b' '#04102e' '#4fc3ff'

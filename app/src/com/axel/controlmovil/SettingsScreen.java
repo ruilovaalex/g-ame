@@ -52,15 +52,17 @@ final class SettingsScreen extends ScrollView {
         Button back = pill("◀  Volver", false);
         back.setOnClickListener(v -> onBack.run());
         box.addView(back, new LinearLayout.LayoutParams(dp(140), dp(40)));
-        box.addView(label("AJUSTES", 24, theme.text, true));
+        TextView heading = label("AJUSTES", 24, theme.text, true);
+        Icons.put(heading, "ajustes", 36);
+        box.addView(heading);
 
-        section("Stick flotante", "El stick aparece donde pones el dedo.");
+        section("Stick flotante", "El stick aparece donde pones el dedo.", "stick");
         boolean floating = Options.floating(prefs);
         LinearLayout row = row();
         chip(row, "Activado", floating, () -> prefs.edit().putBoolean("floating", true).apply());
         chip(row, "Fijo", !floating, () -> prefs.edit().putBoolean("floating", false).apply());
 
-        section("Vibración", "Al tocar los botones y cuando lo pide el juego.");
+        section("Vibración", "Al tocar los botones y cuando lo pide el juego.", "vibracion");
         row = row();
         String[] levels = {"Apagada", "Baja", "Media", "Alta"};
         for (int i = 0; i < levels.length; i++) {
@@ -72,7 +74,7 @@ final class SettingsScreen extends ScrollView {
             });
         }
 
-        section("Botones combo", "Un toque pulsa varios botones. Algunos juegos en línea los prohíben.");
+        section("Botones combo", "Un toque pulsa varios botones. Algunos juegos en línea los prohíben.", "combo");
         boolean on = Options.combosOn(prefs);
         row = row();
         chip(row, "Apagados", !on, () -> prefs.edit().putBoolean("combos", false).apply());
@@ -90,7 +92,7 @@ final class SettingsScreen extends ScrollView {
             if (text.length() > 0) text.append(order ? "  →  " : "  +  ");
             text.append(Options.label(id, ps));
         }
-        section("Combo " + (index + 1), text.length() > 0 ? text.toString() : "Vacío: toca los botones que quieras, en orden.");
+        section("Combo " + (index + 1), text.length() > 0 ? text.toString() : "Vacío: toca los botones que quieras, en orden.", "combo");
 
         LinearLayout keys = row();
         for (int id : Options.IDS) {
@@ -110,8 +112,10 @@ final class SettingsScreen extends ScrollView {
         return Math.round(v * density);
     }
 
-    private void section(String title, String help) {
+    private void section(String title, String help, String icon) {
         TextView t = label(title, 17, theme.text, true);
+        Icons.put(t, icon, 36);
+        t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(0, dp(16), 0, 0);
         box.addView(t);
         box.addView(label(help, 13, theme.soft, false));

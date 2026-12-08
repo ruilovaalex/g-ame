@@ -5,7 +5,7 @@ Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 ## Qué es
 El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
 
-Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.4**.
+Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.5**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.
@@ -14,6 +14,12 @@ Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclad
 - Commits y pull requests **sin** líneas `Co-Authored-By` ni atribución a Claude.
 - Pedir permiso antes de descargar o instalar algo (nombre, origen y peso) y decir si se puede desinstalar.
 - El Bluetooth está aplazado: no empezarlo hasta que lo pida.
+
+## Iconos
+`docs/iconos/hoja.png` es la hoja original (3x3). `docs\recortar-iconos.ps1` genera `docs/iconos/` (portada y receptor) y `app/res/drawable-nodpi/` (app).
+
+## Correo en los commits
+El repositorio es público. Antes de hacer commit en una copia nueva: `git config user.email 188242738+ruilovaalex@users.noreply.github.com` (solo en este repositorio).
 
 ## Versiones
 Cada versión: subir `versionCode`, `versionName` y `<Version>` del receptor, anotar en `CHANGELOG.md`, marcar en `PENDIENTES.md`, etiqueta `vX.Y` y Release con `G-AME.apk` y `G-AME-Receptor.zip`.

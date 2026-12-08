@@ -23,6 +23,15 @@ sealed class MainForm : Form
 {
     const int W = 460, H = 620;
 
+    static readonly Dictionary<string, Image> icons = new();
+
+    static Image Picture(string name)
+    {
+        if (!icons.TryGetValue(name, out var image))
+            icons[name] = image = Image.FromStream(typeof(MainForm).Assembly.GetManifestResourceStream(name + ".png")!);
+        return image;
+    }
+
     readonly Server? server;
     readonly string settings = Path.Combine(AppContext.BaseDirectory, "ajustes.txt");
     readonly List<(RectangleF Box, Action Click)> hits = new();
@@ -128,11 +137,13 @@ sealed class MainForm : Form
         hits.Clear();
         Backdrop(g, t);
 
-        Write(g, "G-AME", 22, FontStyle.Bold, t.Text, 28, 22);
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        g.DrawImage(Picture("launcher"), 24, 22, 62, 62);
+        Write(g, "G-AME", 22, FontStyle.Bold, t.Text, 94, 22);
         long now = Environment.TickCount64;
         if (server == null) address = "192.168.1.10";
         else if (now - addressAt > 5000) { addressAt = now; address = string.Join("  ", Server.Addresses()); }
-        Write(g, $"{(server == null ? "MI-PC" : Environment.MachineName)}  ·  {(address.Length > 0 ? address : "sin red")}", 9.5f, FontStyle.Regular, t.Soft, 30, 66);
+        Write(g, $"{(server == null ? "MI-PC" : Environment.MachineName)}  ·  {(address.Length > 0 ? address : "sin red")}", 9.5f, FontStyle.Regular, t.Soft, 96, 66);
 
         float y = 92;
         if (state.Pending is { } request)
@@ -156,11 +167,18 @@ sealed class MainForm : Form
             Write(g, p?.Name ?? $"Jugador {i + 1}", 12.5f, FontStyle.Bold, t.Text, 86, y + 13);
             Write(g, p == null ? "Esperando un celular…" : p.Ps ? "Conectado como PlayStation" : "Conectado como Xbox",
                 9.5f, FontStyle.Regular, t.Soft, 87, y + 40);
+            if (p != null)
+            {
+                using var halo = new SolidBrush(Color.FromArgb(60, Color.White));
+                g.FillEllipse(halo, W - 100, y + 6, 58, 58);
+                g.DrawImage(Picture(p.Ps ? "modo_b" : "modo_a"), W - 97, y + 9, 52, 52);
+            }
             y += 80;
         }
 
+        g.DrawImage(Picture("mouse"), 28, y - 3, 30, 30);
         Write(g, state.Mouse != null ? $"Mouse y teclado en uso: {state.Mouse}" : "Mouse y teclado: sin usar",
-            9.5f, FontStyle.Regular, t.Soft, 28, y + 2);
+            9.5f, FontStyle.Regular, t.Soft, 64, y + 2);
         y += 32;
 
         if (state.Approved.Count > 0)
@@ -302,21 +320,8 @@ sealed class MainForm : Form
 
     static Icon MakeIcon()
     {
-        using var bitmap = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(bitmap))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            using var back = new SolidBrush(Color.FromArgb(27, 42, 107));
-            using var body = new SolidBrush(Color.FromArgb(232, 236, 245));
-            g.FillEllipse(back, 0, 0, 31, 31);
-            using var shape = Round(new RectangleF(4, 10, 24, 12), 6);
-            g.FillPath(body, shape);
-            g.FillRectangle(back, 8, 15, 6, 2);
-            g.FillRectangle(back, 10, 13, 2, 6);
-            g.FillEllipse(back, 20, 13, 3, 3);
-            g.FillEllipse(back, 23, 16, 3, 3);
-        }
-        return Icon.FromHandle(bitmap.GetHicon());
+        using var small = new Bitmap(Picture("launcher"), 32, 32);
+        return Icon.FromHandle(small.GetHicon());
     }
 
     /// <summary>Imagen de muestra con los tres temas, con datos de ejemplo.</summary>
