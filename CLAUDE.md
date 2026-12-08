@@ -14,6 +14,8 @@ Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta c
 - Commits y pull requests **sin** líneas `Co-Authored-By` ni atribución a Claude.
 - Pedir permiso antes de descargar o instalar algo (nombre, origen y peso) y decir si se puede desinstalar.
 - El Bluetooth está aplazado: no empezarlo hasta que lo pida.
+- Trabajar siempre en `Escritorio\PROYECTOS\G-AME`. El APK y el receptor vigentes quedan en `entrega\` (el acceso directo del escritorio abre ese receptor: no mover la carpeta).
+- Guardar cada cambio en Git: commit y push a `main`.
 
 ## Diseño (pedido por Axel)
 Actuar como diseñador profesional: interfaz intuitiva y sin saturar.
