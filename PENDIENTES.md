@@ -36,6 +36,11 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
+## Implementadas en la 0.7
+Falta que Axel las pruebe en su celular.
+- [x] **Control arcade** (palanca y 8 botones).
+- [x] **Lista de controles** en el inicio, para sumar más sin saturar.
+
 ## Implementadas en la 0.6
 Listas en el código; la parte de la PC se probó con celulares simulados. Falta que Axel las pruebe en su celular.
 - [x] **Pausa automática** si un celular se desconecta o entra una llamada.
@@ -48,7 +53,7 @@ Listas en el código; la parte de la PC se probó con celulares simulados. Falta
 - [x] **Agitar para cargar.**
 - [x] **Probador de botones** en el receptor.
 
-## Para la 0.7: conectar
+## Para la 0.8: conectar
 - [ ] **Receptor que se actualiza solo.**
 - [ ] **QR en el receptor** para descargar la app.
 - [ ] **Control desde el navegador:** el invitado escanea un QR y juega sin instalar nada (también iPhone; Safari no permite vibrar).
@@ -56,7 +61,7 @@ Listas en el código; la parte de la PC se probó con celulares simulados. Falta
 - [ ] **Conexión cifrada** entre app y receptor (cambia la versión del protocolo).
 - [ ] **Instalador** e **indicador de señal** (ver abajo).
 
-## Para la 0.8: estilo
+## Para la 0.9: estilo
 - [ ] **Arranque y sonidos estilo PS2** (propios, sin copiar los originales).
 - [ ] **Fondo con foto propia** como tema.
 - [ ] **Vibración con el sonido** de la PC, para juegos sin vibración.
@@ -115,7 +120,6 @@ Los números son los que se le dieron a Axel para elegir.
 - [ ] 14. Compartir combos y ajustes con un amigo por QR.
 - [ ] 15. Acceso directo en el celular que conecte y abra el control de una vez.
 - [ ] 16. Tiempo jugado por cada jugador.
-- [ ] 17. Control arcade para juegos de pelea: palanca y 8 botones grandes.
 - [ ] 18. Rueda de ataques: mantener un botón y deslizar para elegir entre varios combos.
 - [ ] 19. Botón "cambio": mientras se mantiene, los demás botones hacen otra cosa.
 - [ ] 20. Invitado solo control: ese celular no puede usar mouse ni teclado.

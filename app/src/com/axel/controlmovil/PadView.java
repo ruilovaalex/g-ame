@@ -47,8 +47,11 @@ final class PadView extends View implements SensorEventListener {
     }
 
     private final Link link;
-    private final boolean ps;
+    private final boolean ps, arcade, leverAsStick;
     private final Theme theme;
+    // Palanca arcade: donde esta la bola (-1 a 1) y su sitio de reposo.
+    private final float[] leverHome = new float[2];
+    private float leverX, leverY;
     private final SharedPreferences prefs;
     private final Haptics haptics;
     private final Runnable onMenu;
@@ -79,11 +82,13 @@ final class PadView extends View implements SensorEventListener {
     private SensorManager sensors;
     private int shakeMask;
 
-    PadView(Context context, Link link, boolean ps, Theme theme, SharedPreferences prefs, Haptics haptics,
+    PadView(Context context, Link link, boolean ps, boolean arcade, Theme theme, SharedPreferences prefs, Haptics haptics,
             Runnable onMenu) {
         super(context);
         this.link = link;
         this.ps = ps;
+        this.arcade = arcade;
+        this.leverAsStick = Options.leverAsStick(prefs);
         this.theme = theme;
         this.onMenu = onMenu;
         this.prefs = prefs;
@@ -113,12 +118,8 @@ final class PadView extends View implements SensorEventListener {
         buttons.add(new Button(id, new RectF(x - halfW, y - halfH, x + halfW, y + halfH), round, label, color));
     }
 
-    @Override
-    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
-        float u = unit = Math.min(h / 10f, w / 19f);
-        float top = (h - 10 * u) / 2;
-        buttons.clear();
-
+    /** Xbox y PlayStation. */
+    private void layoutClassic(int w, float top, float u) {
         // Xbox: stick arriba y cruceta abajo. PlayStation: al revés.
         float upperX = 2.5f * u, upperY = top + 5.5f * u, lowerX = 6.2f * u, lowerY = top + 7.9f * u;
         if (ps) {
@@ -149,6 +150,42 @@ final class PadView extends View implements SensorEventListener {
         add(START, cx + 2.4f * u, top + 3.8f * u, u, 0.55f * u, false, ps ? "OPTIONS" : "START", white);
         add(L3, 5.6f * u, top + 5.2f * u, 0.6f * u, 0.6f * u, true, "L3", white);
         add(R3, w - 5.6f * u, top + 5.2f * u, 0.6f * u, 0.6f * u, true, "R3", white);
+    }
+
+    /** Maquinita: palanca a la izquierda y 8 botones grandes en dos filas. */
+    private void layoutArcade(int w, float top, float u) {
+        // Sin sticks: quedan fuera de la pantalla.
+        circle(leftStick, -100 * u, -100 * u, 0);
+        circle(rightStick, -100 * u, -100 * u, 0);
+        circle(dpad, 3.9f * u, top + 6.6f * u, 2.3f * u);
+
+        int green = 0xff5ec46a, red = 0xffe4575f, blue = 0xff5a8dee, yellow = 0xfff2c84b;
+        int white = theme.text;
+        // Orden habitual de los mandos de pelea: arriba X Y RB LB, abajo A B RT LT.
+        int[] upper = {X, Y, RB, LB}, lower = {A, B, RT, LT};
+        String[] upperText = {"X", "Y", "RB", "LB"}, lowerText = {"A", "B", "RT", "LT"};
+        int[] upperColor = {blue, yellow, white, white}, lowerColor = {green, red, white, white};
+        float[] drop = {0.5f, 0, 0, 0.35f};
+        for (int i = 0; i < 4; i++) {
+            float x = w - 1.6f * u - (3 - i) * 2.55f * u;
+            float r = 1.15f * u;
+            add(upper[i], x, top + (5f + drop[i]) * u, r, r, true, upperText[i], upperColor[i]);
+            add(lower[i], x, top + (7.65f + drop[i]) * u, r, r, true, lowerText[i], lowerColor[i]);
+        }
+        add(BACK, 1.9f * u, top + u, 1.4f * u, 0.65f * u, false, "BACK", white);
+        add(GUIDE, 1.9f * u, top + 2.6f * u, 0.65f * u, 0.65f * u, true, "◎", white);
+        add(START, w - 1.9f * u, top + u, 1.4f * u, 0.65f * u, false, "START", white);
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        float u = unit = Math.min(h / 10f, w / 19f);
+        float top = (h - 10 * u) / 2;
+        buttons.clear();
+
+        float cx = w / 2f;
+        if (arcade) layoutArcade(w, top, u);
+        else layoutClassic(w, top, u);
 
         // Botones combo arriba; solo los que tienen algo guardado.
         if (Options.combosOn(prefs)) {
@@ -161,14 +198,17 @@ final class PadView extends View implements SensorEventListener {
             add(REC, cx + 2.5f * u, top + 0.8f * u, 0.9f * u, 0.5f * u, false, "REC", 0xffff4d5e);
         }
         float half = Math.max(1.2f * u, Math.min(2.6f * u, cx - 8.15f * u));
-        if (Options.gesturesOn(prefs)) gestureBox.set(cx - half, top + 5f * u, cx + half, top + 9.8f * u);
-        else gestureBox.setEmpty();
+        if (!Options.gesturesOn(prefs)) gestureBox.setEmpty();
+        else if (arcade) gestureBox.set(6.5f * u, top + 4.4f * u, Math.max(7.9f * u, w - 10.7f * u), top + 9.6f * u);
+        else gestureBox.set(cx - half, top + 5f * u, cx + half, top + 9.8f * u);
 
         leftHome[0] = leftStick[0];
         leftHome[1] = leftStick[1];
         rightHome[0] = rightStick[0];
         rightHome[1] = rightStick[1];
-        add(MENU, cx, top + 0.8f * u, 1.1f * u, 0.5f * u, false, "MENÚ", white);
+        leverHome[0] = dpad[0];
+        leverHome[1] = dpad[1];
+        add(MENU, cx, top + 0.8f * u, 1.1f * u, 0.5f * u, false, "MENÚ", theme.text);
     }
 
     @Override
@@ -220,9 +260,13 @@ final class PadView extends View implements SensorEventListener {
                     b.box.centerY() - (paint.ascent() + paint.descent()) / 2, paint);
         }
 
-        drawStick(canvas, leftStick, leftX, leftY);
-        drawStick(canvas, rightStick, rightX, rightY);
-        drawDpad(canvas);
+        if (arcade) {
+            drawLever(canvas);
+        } else {
+            drawStick(canvas, leftStick, leftX, leftY);
+            drawStick(canvas, rightStick, rightX, rightY);
+            drawDpad(canvas);
+        }
 
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(player > 0 ? theme.text : theme.soft);
@@ -237,6 +281,26 @@ final class PadView extends View implements SensorEventListener {
         canvas.drawCircle(c[0], c[1], c[2], paint);
         paint.setColor(playerColor());
         canvas.drawCircle(c[0] + x * c[2] * 0.55f, c[1] - y * c[2] * 0.55f, c[2] * 0.48f, paint);
+    }
+
+    private void drawLever(Canvas canvas) {
+        float x = dpad[0], y = dpad[1], r = dpad[2];
+        float bx = x + leverX * r * 0.45f, by = y - leverY * r * 0.45f;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(theme.card);
+        canvas.drawCircle(x, y, r, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(unit * 0.06f);
+        paint.setColor(theme.edge);
+        canvas.drawCircle(x, y, r, paint);
+        paint.setStrokeWidth(unit * 0.5f);
+        paint.setColor(theme.light() ? 0xff8793a8 : 0xff9aa6bd);
+        canvas.drawLine(x, y, bx, by, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(playerColor());
+        canvas.drawCircle(bx, by, r * 0.46f, paint);
+        paint.setColor(0x66ffffff);
+        canvas.drawCircle(bx - r * 0.14f, by - r * 0.16f, r * 0.13f, paint);
     }
 
     private void drawDpad(Canvas canvas) {
@@ -304,6 +368,14 @@ final class PadView extends View implements SensorEventListener {
                 removeCallbacks(clearTrail);
                 trail.reset();
                 trail.moveTo(x, y);
+            } else if (arcade) {
+                // La palanca flotante se centra donde cae el dedo, en el lado izquierdo.
+                if (floating && !onButton(x, y) && x < 6.5f * unit && y > getHeight() * 0.34f
+                        && !owners.containsValue(OWNER_DPAD)) {
+                    owner = OWNER_DPAD;
+                    dpad[0] = x;
+                    dpad[1] = y;
+                }
             } else if (floating && owner != OWNER_DPAD && !onButton(x, y) && y > getHeight() * 0.34f) {
                 // El stick se centra donde cae el dedo, si ese lado no lo está usando otro.
                 if (x < getWidth() * 0.4f && !owners.containsValue(OWNER_LSTICK)) {
@@ -332,7 +404,7 @@ final class PadView extends View implements SensorEventListener {
 
         // Se recalcula todo el estado a partir de los dedos que siguen en pantalla.
         int now = 0;
-        leftX = leftY = rightX = rightY = 0;
+        leftX = leftY = rightX = rightY = leverX = leverY = 0;
         for (int i = 0; i < e.getPointerCount(); i++) {
             Integer owner = owners.get(e.getPointerId(i));
             if (owner == null || e.getPointerId(i) == lifted) continue;
@@ -360,11 +432,20 @@ final class PadView extends View implements SensorEventListener {
             } else if (owner == OWNER_DPAD) {
                 float dx = x - dpad[0], dy = y - dpad[1];
                 if (Math.hypot(dx, dy) > dpad[2] * 0.2f) {
-                    // 8 direcciones: las diagonales activan dos botones.
-                    if (-dy > Math.abs(dx) * 0.41f) now |= 1 << UP;
-                    if (dy > Math.abs(dx) * 0.41f) now |= 1 << DOWN;
-                    if (-dx > Math.abs(dy) * 0.41f) now |= 1 << LEFT;
-                    if (dx > Math.abs(dy) * 0.41f) now |= 1 << RIGHT;
+                    // 8 direcciones: las diagonales activan dos.
+                    boolean up = -dy > Math.abs(dx) * 0.41f, down = dy > Math.abs(dx) * 0.41f;
+                    boolean left = -dx > Math.abs(dy) * 0.41f, right = dx > Math.abs(dy) * 0.41f;
+                    leverX = right ? 1 : left ? -1 : 0;
+                    leverY = up ? 1 : down ? -1 : 0;
+                    if (arcade && leverAsStick) {
+                        leftX = leverX;
+                        leftY = leverY;
+                    } else {
+                        if (up) now |= 1 << UP;
+                        if (down) now |= 1 << DOWN;
+                        if (left) now |= 1 << LEFT;
+                        if (right) now |= 1 << RIGHT;
+                    }
                 }
             } else {
                 for (Button b : buttons) {
@@ -387,6 +468,10 @@ final class PadView extends View implements SensorEventListener {
         if (!owners.containsValue(OWNER_RSTICK)) {
             rightStick[0] = rightHome[0];
             rightStick[1] = rightHome[1];
+        }
+        if (!owners.containsValue(OWNER_DPAD)) {
+            dpad[0] = leverHome[0];
+            dpad[1] = leverHome[1];
         }
         publish();
         invalidate();
@@ -538,7 +623,9 @@ final class PadView extends View implements SensorEventListener {
         shakeMask = 0;
         owners.clear();
         pressed = 0;
-        leftX = leftY = rightX = rightY = 0;
+        leftX = leftY = rightX = rightY = leverX = leverY = 0;
+        dpad[0] = leverHome[0];
+        dpad[1] = leverHome[1];
         leftStick[0] = leftHome[0];
         leftStick[1] = leftHome[1];
         rightStick[0] = rightHome[0];

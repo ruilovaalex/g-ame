@@ -1,5 +1,10 @@
 # Versiones de G-AME
 
+## 0.7
+- **Control arcade:** palanca y 8 botones grandes. La PC lo ve como un control de Xbox.
+- La palanca envía cruceta o, desde Ajustes, stick.
+- **Lista de controles** en el inicio: Xbox, PlayStation y Arcade.
+
 ## 0.6
 - **Pausa automática:** si te llaman, sales de la app o se corta la señal, el receptor pulsa Start. Se puede apagar en Ajustes.
 - **Menú en partida:** MENÚ ya no desconecta; permite continuar, cambiar ajustes sin salir o salir.

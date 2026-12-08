@@ -16,7 +16,7 @@ public class MainActivity extends Activity {
     private DeskLink deskLink;
     private DeskScreen desk;
     private Haptics haptics;
-    private boolean resume, searching, inSettings, inGameSettings, playingPs;
+    private boolean resume, searching, inSettings, inGameSettings, playingPs, playingArcade;
     private long lastSearch;
     private String pcName = "", pcIp = "";
 
@@ -53,7 +53,11 @@ public class MainActivity extends Activity {
         prefs.edit().putString("ip", ip).apply();
         int mode = prefs.getInt("mode", HomeScreen.XBOX);
         if (mode == HomeScreen.MOUSE) showDesk();
-        else showPad(mode == HomeScreen.PLAYSTATION);
+        else {
+            // La maquinita se presenta en la PC como un control de Xbox.
+            playingArcade = mode == HomeScreen.ARCADE;
+            showPad(mode == HomeScreen.PLAYSTATION);
+        }
     }
 
     private final Link.Listener listener = new Link.Listener() {
@@ -85,7 +89,7 @@ public class MainActivity extends Activity {
     /** Crea la pantalla del control sobre la conexión actual. */
     private void attachPad() {
         inGameSettings = false;
-        pad = new PadView(this, link, playingPs, Theme.ALL[prefs.getInt("theme", 0)], prefs, haptics, this::gameMenu);
+        pad = new PadView(this, link, playingPs, playingArcade, Theme.ALL[prefs.getInt("theme", 0)], prefs, haptics, this::gameMenu);
         setContentView(pad);
         immersive();
     }

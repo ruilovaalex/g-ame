@@ -108,6 +108,38 @@ function Draw-Pad($file, $ps, $top, $bottom, $accent) {
   $bmp.Save((Join-Path $out $file)); $g.Dispose(); $bmp.Dispose()
 }
 
+function Draw-Arcade($file, $top, $bottom, $accent) {
+  $w = 1560; $h = 720; $u = 72.0
+  $bmp, $g = New-Canvas $w $h
+  Draw-Back $g $w $h $top $bottom $accent
+  $acc = Rgb $accent; $white = Rgb '#f2f8ff'
+  $green = Rgb '#5ec46a'; $red = Rgb '#e4575f'; $blue = Rgb '#5a8dee'; $yellow = Rgb '#f2c84b'
+
+  $x = 3.9 * $u; $y = 6.6 * $u; $r = 2.3 * $u
+  $g.FillEllipse((Brush ([Drawing.Color]::FromArgb(28, 255, 255, 255))), $x - $r, $y - $r, 2 * $r, 2 * $r)
+  $g.DrawEllipse((Pen ([Drawing.Color]::FromArgb(90, 255, 255, 255)) (0.06 * $u)), $x - $r, $y - $r, 2 * $r, 2 * $r)
+  $k = 0.46 * $r
+  $g.FillEllipse((Brush $acc), $x - $k, $y - $k, 2 * $k, 2 * $k)
+  $s = 0.13 * $r
+  $g.FillEllipse((Brush ([Drawing.Color]::FromArgb(102, 255, 255, 255))), $x - 0.14 * $r - $s, $y - 0.16 * $r - $s, 2 * $s, 2 * $s)
+
+  $upperText = 'X', 'Y', 'RB', 'LB'; $lowerText = 'A', 'B', 'RT', 'LT'
+  $upperColor = $blue, $yellow, $white, $white; $lowerColor = $green, $red, $white, $white
+  $drop = 0.5, 0, 0, 0.35
+  foreach ($i in 0..3) {
+    $bx = $w - 1.6 * $u - (3 - $i) * 2.55 * $u; $br = 1.15 * $u
+    Draw-Button $g $bx ((5 + $drop[$i]) * $u) $br $br $true $upperText[$i] $upperColor[$i] $u
+    Draw-Button $g $bx ((7.65 + $drop[$i]) * $u) $br $br $true $lowerText[$i] $lowerColor[$i] $u
+  }
+  $cx = $w / 2
+  Draw-Button $g (1.9 * $u) $u (1.4 * $u) (0.65 * $u) $false 'BACK' $white $u
+  Draw-Button $g (1.9 * $u) (2.6 * $u) (0.65 * $u) (0.65 * $u) $true ([string][char]0x25CE) $white $u
+  Draw-Button $g ($w - 1.9 * $u) $u (1.4 * $u) (0.65 * $u) $false 'START' $white $u
+  Draw-Button $g $cx (0.8 * $u) (1.1 * $u) (0.5 * $u) $false 'MENU' $white $u
+  Write-Center $g 'Jugador 1' (0.45 * $u) (Rgb '#9fbbe6') $cx (1.55 * $u) 'Regular'
+  $bmp.Save((Join-Path $out $file)); $g.Dispose(); $bmp.Dispose()
+}
+
 $bmp, $g = New-Canvas 1600 560
 Draw-Back $g 1600 560 '#0a2a6b' '#04102e' '#4fc3ff'
 foreach ($i in 0..3) {
@@ -118,7 +150,7 @@ foreach ($i in 0..3) {
 }
 Write-Center $g 'G-AME' 190 (Rgb '#f2f8ff') 800 250
 Write-Center $g 'Tu celular es el control de tu PC' 40 (Rgb '#4fc3ff') 800 392 'Regular'
-Write-Center $g ('Xbox  ' + [char]0x00B7 + '  PlayStation  ' + [char]0x00B7 + '  Mouse y teclado  ' + [char]0x00B7 + '  2 jugadores') 28 (Rgb '#9fbbe6') 800 462 'Regular'
+Write-Center $g ('Xbox  ' + [char]0x00B7 + '  PlayStation  ' + [char]0x00B7 + '  Arcade  ' + [char]0x00B7 + '  Mouse y teclado  ' + [char]0x00B7 + '  2 jugadores') 28 (Rgb '#9fbbe6') 800 462 'Regular'
 $g.InterpolationMode = 'HighQualityBicubic'
 foreach ($item in @(@('modo_a', 130), @('modo_b', 1240))) {
   $halo = Brush ([Drawing.Color]::FromArgb(40, 255, 255, 255))
@@ -130,4 +162,5 @@ $bmp.Save((Join-Path $out 'banner.png')); $g.Dispose(); $bmp.Dispose()
 
 Draw-Pad 'control-xbox.png' $false '#0a2a6b' '#04102e' '#4fc3ff'
 Draw-Pad 'control-playstation.png' $true '#05050f' '#141044' '#8b7bff'
+Draw-Arcade 'control-arcade.png' '#0a2a6b' '#04102e' '#4fc3ff'
 "imagenes en $out"

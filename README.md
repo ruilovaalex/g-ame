@@ -23,13 +23,17 @@
 |:---:|:---:|
 | <img src="docs/img/control-xbox.png" alt="Diseño Xbox"> | <img src="docs/img/control-playstation.png" alt="Diseño PlayStation"> |
 
+| Arcade |
+|:---:|
+| <img src="docs/img/control-arcade.png" alt="Control arcade" width="50%"> |
+
 <sub>Ilustraciones del diseño de la app; C1 y C2 son botones combo opcionales.</sub>
 
 ## Lo que hace
 
 | | | |
 |:---:|---|---|
-| <img src="docs/iconos/modo_b.png" width="44" alt=""> | **Dos diseños** | Xbox y PlayStation, reconocidos como controles reales |
+| <img src="docs/iconos/modo_b.png" width="44" alt=""> | **Tres controles** | Xbox, PlayStation y Arcade, reconocidos como controles reales |
 | <img src="docs/iconos/jugadores.png" width="44" alt=""> | **2 jugadores** | Un celular por jugador |
 | <img src="docs/iconos/app.png" width="44" alt=""> | **Un toque** | La app encuentra tu PC; la primera vez pulsas *Permitir* |
 | <img src="docs/iconos/stick.png" width="44" alt=""> | **Stick flotante** | Aparece donde pones el dedo |
@@ -64,7 +68,7 @@ Instala `G-AME.apk` (hay que permitir apps de origen desconocido).
 ## Usar
 1. PC y celular en el mismo Wi-Fi.
 2. Abre el receptor y la app.
-3. Elige Xbox, PlayStation o Mouse y teclado, y toca **Conectar a (nombre de tu PC)**.
+3. Elige un control de la lista (Xbox, PlayStation o Arcade) o Mouse y teclado, y toca **Conectar a (nombre de tu PC)**.
 4. La primera vez, pulsa **Permitir** en la PC.
 
 En **Ajustes** cambias tu nombre, el stick, la vibración, la pausa automática, agitar, los combos y los gestos. Durante la partida se abre con **MENÚ**.

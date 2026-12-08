@@ -19,7 +19,11 @@ import java.util.List;
 
 /** Pantalla de inicio: busca la PC y se conecta con un toque. */
 final class HomeScreen extends LinearLayout {
-    static final int XBOX = 0, PLAYSTATION = 1, MOUSE = 2;
+    static final int XBOX = 0, PLAYSTATION = 1, MOUSE = 2, ARCADE = 3;
+    // Controles de la lista: para uno nuevo se agrega aqui su numero, nombre e icono.
+    private static final int[] PADS = {XBOX, PLAYSTATION, ARCADE};
+    private static final String[] PAD_NAMES = {"Xbox", "PlayStation", "Arcade (maquinita)"};
+    private static final String[] PAD_ICONS = {"modo_a", "modo_b", "stick"};
 
     interface Connector {
         void connect(String name, String ip);
@@ -63,18 +67,30 @@ final class HomeScreen extends LinearLayout {
         LinearLayout right = column();
         right.setPadding(dp(28), 0, 0, 0);
         right.addView(label("USAR COMO", 12, theme.soft, true));
-        String[] modes = {"Xbox", "PlayStation", "Mouse y teclado"};
-        for (int i = 0; i < modes.length; i++) {
-            int mode = i;
-            Button b = pill(modes[i], prefs.getInt("mode", XBOX) == i);
-            Icons.put(b, new String[]{"modo_a", "modo_b", "mouse"}[i], 34);
-            b.setPadding(dp(12), 0, dp(12), 0);
-            b.setOnClickListener(v -> {
-                prefs.edit().putInt("mode", mode).apply();
-                restyle.run();
-            });
-            right.addView(b, spaced(40));
+        int current = prefs.getInt("mode", XBOX);
+        int chosen = -1;
+        for (int i = 0; i < PADS.length; i++) {
+            if (PADS[i] == current) chosen = i;
         }
+        Button control = pill(chosen < 0 ? "Elegir control  ▾" : PAD_NAMES[chosen] + "  ▾", chosen >= 0);
+        Icons.put(control, PAD_ICONS[Math.max(chosen, 0)], 34);
+        control.setPadding(dp(12), 0, dp(12), 0);
+        control.setOnClickListener(v -> new AlertDialog.Builder(context)
+                .setTitle("Elige tu control")
+                .setItems(PAD_NAMES, (dialog, which) -> {
+                    prefs.edit().putInt("mode", PADS[which]).apply();
+                    restyle.run();
+                })
+                .show());
+        right.addView(control, spaced(48));
+        Button mouse = pill("Mouse y teclado", current == MOUSE);
+        Icons.put(mouse, "mouse", 34);
+        mouse.setPadding(dp(12), 0, dp(12), 0);
+        mouse.setOnClickListener(v -> {
+            prefs.edit().putInt("mode", MOUSE).apply();
+            restyle.run();
+        });
+        right.addView(mouse, spaced(40));
         right.addView(label("TEMA", 12, theme.soft, true), spaced(-2));
         LinearLayout themes = new LinearLayout(context);
         for (int i = 0; i < Theme.ALL.length; i++) {

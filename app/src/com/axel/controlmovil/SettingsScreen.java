@@ -99,6 +99,14 @@ final class SettingsScreen extends ScrollView {
             chip(shakes, Options.label(id, psNames), shake == id, () -> prefs.edit().putInt("shake", id).apply());
         }
 
+        if (prefs.getInt("mode", HomeScreen.XBOX) == HomeScreen.ARCADE) {
+            section("Palanca arcade", "Si el juego no responde a la palanca, cambia a Stick.", "stick");
+            boolean asStick = Options.leverAsStick(prefs);
+            LinearLayout levers = row();
+            chip(levers, "Cruceta", !asStick, () -> prefs.edit().putBoolean("leverStick", false).apply());
+            chip(levers, "Stick", asStick, () -> prefs.edit().putBoolean("leverStick", true).apply());
+        }
+
         section("Stick flotante", "El stick aparece donde pones el dedo.", "stick");
         boolean floating = Options.floating(prefs);
         LinearLayout row = row();

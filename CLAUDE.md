@@ -5,7 +5,7 @@ Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 ## Qué es
 El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
 
-Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.6**.
+Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.7**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.

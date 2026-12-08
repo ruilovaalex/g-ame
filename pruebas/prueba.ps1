@@ -1,7 +1,7 @@
 # Simula celulares y comprueba permisos, dos jugadores y mouse.
 param([string]$Exe)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
 public static class XI {
@@ -73,10 +73,13 @@ try {
   1..10 | ForEach-Object { if (@(Read-Pads | Where-Object { $_.Buttons -band 0x10 }).Count) { $seen = $true }; Start-Sleep -Milliseconds 20 }
   Start-Sleep -Milliseconds 400
   "Pausa por interrupcion: $seen; controles conectados: $(@(Read-Pads).Count)"
+  $original = [Windows.Forms.Cursor]::Position
+  # Desde el centro: pegado al borde el puntero no puede avanzar.
+  [Windows.Forms.Cursor]::Position = New-Object Drawing.Point 400, 400
   $p0 = [Windows.Forms.Cursor]::Position
   [void](Send-Packet $c (New-Mouse 33 40 50)); Start-Sleep -Milliseconds 200
   "Mouse: x paso de $($p0.X) a $([Windows.Forms.Cursor]::Position.X)"
-  [Windows.Forms.Cursor]::Position = $p0
+  [Windows.Forms.Cursor]::Position = $original
 }
 finally {
   Stop-Process -Id $proc.Id -Force

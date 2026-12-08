@@ -42,6 +42,11 @@ final class Options {
         return p.getInt("vibration", 2);
     }
 
+    /** La palanca arcade envia cruceta, o stick izquierdo para juegos que solo leen stick. */
+    static boolean leverAsStick(SharedPreferences p) {
+        return p.getBoolean("leverStick", false);
+    }
+
     static boolean autoPause(SharedPreferences p) {
         return p.getBoolean("autopause", true);
     }
