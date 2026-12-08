@@ -60,6 +60,12 @@ try {
   Read-Pads | Format-Table | Out-String
   Start-Sleep -Milliseconds 900
   "Sin senal:"; Read-Pads | Format-Table | Out-String
+  # Cambiar de control sin desconectar: mismo celular pasa a PlayStation y vuelve.
+  $s1 = Send-Packet $a (New-Packet 2 11 1 0 0 0 0 25)
+  Start-Sleep -Milliseconds 700
+  $s2 = Send-Packet $a (New-Packet 2 11 0 0 0 0 0 26)
+  Start-Sleep -Milliseconds 700
+  "Cambio de control: PlayStation jugador $($s1[5]); Xbox jugador $($s2[5]); controles Xbox: $(@(Read-Pads).Count)"
   # Pausa automatica: un celular que se calla pulsa Start (0x10) hacia 1.5 s.
   [void](Send-Packet $a (New-Packet 2 11 0 0 0 0 0 30 1))
   $seen = $false

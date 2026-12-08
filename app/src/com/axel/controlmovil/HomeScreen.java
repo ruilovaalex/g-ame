@@ -21,8 +21,8 @@ import java.util.List;
 final class HomeScreen extends LinearLayout {
     static final int XBOX = 0, PLAYSTATION = 1, MOUSE = 2, ARCADE = 3;
     // Controles de la lista: para uno nuevo se agrega aqui su numero, nombre e icono.
-    private static final int[] PADS = {XBOX, PLAYSTATION, ARCADE};
-    private static final String[] PAD_NAMES = {"Xbox", "PlayStation", "Arcade (maquinita)"};
+    static final int[] PADS = {XBOX, PLAYSTATION, ARCADE};
+    static final String[] PAD_NAMES = {"Xbox", "PlayStation", "Arcade (maquinita)"};
     private static final String[] PAD_ICONS = {"modo_a", "modo_b", "stick"};
 
     interface Connector {
@@ -37,10 +37,15 @@ final class HomeScreen extends LinearLayout {
     private final LinearLayout found;
     private final TextView status;
     private boolean attached;
+    private final String connectedTo;
+    private final Runnable disconnect, back;
 
     HomeScreen(Context context, SharedPreferences prefs, Connector connector, Runnable restyle,
-            Runnable settings) {
+            Runnable settings, String connectedTo, Runnable disconnect, Runnable back) {
         super(context);
+        this.connectedTo = connectedTo;
+        this.disconnect = disconnect;
+        this.back = back;
         this.prefs = prefs;
         this.connector = connector;
         this.theme = Theme.ALL[prefs.getInt("theme", 0)];
@@ -61,7 +66,7 @@ final class HomeScreen extends LinearLayout {
         left.addView(scroll, new LayoutParams(-1, 0, 1));
         Button manual = pill("Escribir la IP a mano", false);
         manual.setOnClickListener(v -> askIp());
-        left.addView(manual, spaced(40));
+        if (connectedTo == null) left.addView(manual, spaced(40));
         addView(left, new LayoutParams(0, -1, 1.2f));
 
         LinearLayout right = column();
@@ -165,7 +170,8 @@ final class HomeScreen extends LinearLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         attached = true;
-        search();
+        if (connectedTo == null) search();
+        else showSession();
     }
 
     @Override
@@ -184,6 +190,21 @@ final class HomeScreen extends LinearLayout {
                 postDelayed(this::search, pcs.isEmpty() ? 800 : 4000);
             });
         }).start();
+    }
+
+    /** Ya hay conexión: volver al juego o desconectar. */
+    private void showSession() {
+        found.removeAllViews();
+        status.setText("Conectado a " + connectedTo);
+        Button play = pill("Volver al juego", true);
+        play.setTextSize(18);
+        Icons.put(play, "jugadores", 48);
+        play.setPadding(dp(16), 0, dp(16), 0);
+        play.setOnClickListener(v -> back.run());
+        found.addView(play, spaced(64));
+        Button leave = pill("Desconectar", false);
+        leave.setOnClickListener(v -> disconnect.run());
+        found.addView(leave, spaced(44));
     }
 
     private void show(List<String[]> pcs) {

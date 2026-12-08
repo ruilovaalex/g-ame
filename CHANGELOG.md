@@ -1,5 +1,10 @@
 # Versiones de G-AME
 
+## 0.8
+- **Cambiar de control desde MENÚ** (Xbox, PlayStation, Arcade o mouse) sin desconectarte y conservando tu número de jugador.
+- **Ir al inicio ya no desconecta:** aparece *Volver al juego*. Solo *Desconectar* corta la conexión.
+- Usar el mouse ya no suelta tu control.
+
 ## 0.7
 - **Control arcade:** palanca y 8 botones grandes. La PC lo ve como un control de Xbox.
 - La palanca envía cruceta o, desde Ajustes, stick.

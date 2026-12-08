@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>G-AME-Receptor</AssemblyName>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\docs\iconos\*.png" Exclude="..\docs\iconos\hoja.png" LogicalName="%(Filename).png" />

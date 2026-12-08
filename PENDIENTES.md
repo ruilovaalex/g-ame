@@ -25,7 +25,7 @@ La PC de desarrollo ya tiene adaptador Bluetooth.
 - [ ] Gatillos graduales (hoy son de todo o nada).
 - [ ] Ajuste de sensibilidad y zona muerta de los sticks.
 - [ ] Mejorar el diseño visual de Xbox, PlayStation y mouse.
-- [ ] Cambiar entre control y mouse sin volver al inicio.
+- [x] Cambiar entre control y mouse sin volver al inicio (0.8).
 
 ## Implementadas en la 0.5
 - [x] **Iconos nuevos estilo PS2** en la app, el receptor y la portada.
@@ -35,6 +35,11 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Botones combo** (un toque lanza varios botones). Opcionales: apagados por defecto y configurables desde el menú de la app; solo aparecen si el usuario los activa. Usar jugando solo o entre amigos: algunos juegos en línea los prohíben.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
+
+## Implementadas en la 0.8
+Falta que Axel las pruebe en su celular.
+- [x] **Cambiar de control desde MENÚ** sin desconectarse.
+- [x] **Ir al inicio sin desconectarse.**
 
 ## Implementadas en la 0.7
 Falta que Axel las pruebe en su celular.
@@ -53,7 +58,7 @@ Listas en el código; la parte de la PC se probó con celulares simulados. Falta
 - [x] **Agitar para cargar.**
 - [x] **Probador de botones** en el receptor.
 
-## Para la 0.8: conectar
+## Para la 0.9: conectar
 - [ ] **Receptor que se actualiza solo.**
 - [ ] **QR en el receptor** para descargar la app.
 - [ ] **Control desde el navegador:** el invitado escanea un QR y juega sin instalar nada (también iPhone; Safari no permite vibrar).
@@ -61,7 +66,7 @@ Listas en el código; la parte de la PC se probó con celulares simulados. Falta
 - [ ] **Conexión cifrada** entre app y receptor (cambia la versión del protocolo).
 - [ ] **Instalador** e **indicador de señal** (ver abajo).
 
-## Para la 0.9: estilo
+## Para la 1.0: estilo
 - [ ] **Arranque y sonidos estilo PS2** (propios, sin copiar los originales).
 - [ ] **Fondo con foto propia** como tema.
 - [ ] **Vibración con el sonido** de la PC, para juegos sin vibración.
@@ -129,7 +134,6 @@ Los números son los que se le dieron a Axel para elegir.
 - [ ] 24. Elegir tu propio color para el control.
 - [ ] 25. Modo baile o ritmo: cuatro flechas grandes.
 - [ ] 26. Aviso para descansar después de un rato jugando.
-- [ ] 27. Cambiar de control desde MENÚ, sin desconectarse.
 - [ ] 28. Crear tu propio control: elegir botones y posiciones, y guardarlo en la lista.
 - [ ] 29. Arcade con símbolos de PlayStation.
 - [ ] 30. Arcade de 6 botones y tamaño de botones ajustable.

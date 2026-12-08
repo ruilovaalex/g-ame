@@ -32,7 +32,7 @@ final class Link {
 
     private final String host;
     private final int clientId;
-    private final boolean ps;
+    volatile boolean ps; // se puede cambiar en plena conexion
     private final Listener listener;
     private volatile boolean running = true;
 
