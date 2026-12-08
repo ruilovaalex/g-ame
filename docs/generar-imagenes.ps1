@@ -140,6 +140,48 @@ function Draw-Arcade($file, $top, $bottom, $accent) {
   $bmp.Save((Join-Path $out $file)); $g.Dispose(); $bmp.Dispose()
 }
 
+function Draw-Football($file, $top, $bottom, $accent) {
+  $w = 1560; $h = 720; $u = 72.0
+  $bmp, $g = New-Canvas $w $h
+  Draw-Back $g $w $h $top $bottom $accent
+  $acc = Rgb $accent; $white = Rgb '#f2f8ff'; $soft = Rgb '#9fbbe6'
+  $green = Rgb '#5ec46a'; $red = Rgb '#e4575f'; $blue = Rgb '#5a8dee'; $yellow = Rgb '#f2c84b'
+  $glass = Brush ([Drawing.Color]::FromArgb(28, 255, 255, 255))
+
+  foreach ($s in @(@((3.5 * $u), (6.6 * $u), (2.1 * $u)), @(($w - 9.9 * $u), (6.0 * $u), (1.3 * $u)))) {
+    $g.FillEllipse($glass, $s[0] - $s[2], $s[1] - $s[2], 2 * $s[2], 2 * $s[2])
+    $k = 0.48 * $s[2]
+    $g.FillEllipse((Brush $acc), $s[0] - $k, $s[1] - $k, 2 * $k, 2 * $k)
+  }
+  Write-Center $g 'REGATE' (0.36 * $u) $soft ($w - 9.9 * $u) (4.4 * $u)
+  $x = 7.6 * $u; $y = 8.6 * $u; $r = 1.2 * $u; $t = 0.34 * $r
+  $cross = New-Round ($x - $t) ($y - $r) (2 * $t) (2 * $r) ($t * 0.4)
+  $cross.AddPath((New-Round ($x - $r) ($y - $t) (2 * $r) (2 * $t) ($t * 0.4)), $false)
+  $cross.FillMode = 'Winding'
+  $g.FillPath((Brush ([Drawing.Color]::FromArgb(75, 255, 255, 255))), $cross)
+
+  $acute = [string][char]0x00F3
+  foreach ($b in @(
+      @(4.3, 7.9, 1.5, 'TIRO', 'entrada', $red), @(7.3, 8.1, 1.25, 'PASE', 'contener', $green),
+      @(4.6, 4.9, 1.2, 'HUECO', 'portero', $yellow), @(1.7, 6.1, 1.2, 'CENTRO', 'barrida', $blue),
+      @(1.4, 8.6, 1.25, 'CORRER', '', $white))) {
+    $bx = $w - $b[0] * $u; $by = $b[1] * $u; $br = $b[2] * $u
+    Draw-Button $g $bx $by $br $br $true ' ' $white $u
+    $dy = if ($b[4]) { 0.2 * $u } else { 0 }
+    Write-Center $g $b[3] (0.45 * $u) $b[5] $bx ($by - $dy)
+    if ($b[4]) { Write-Center $g $b[4] (0.34 * $u) $soft $bx ($by + 0.32 * $u) 'Regular' }
+  }
+  Draw-Button $g (1.9 * $u) $u (1.6 * $u) (0.7 * $u) $false 'CUBRIR' $white $u
+  Draw-Button $g (1.9 * $u) (2.6 * $u) (1.6 * $u) (0.65 * $u) $false 'CAMBIAR' $white $u
+  Draw-Button $g ($w - 1.9 * $u) (2.6 * $u) (1.6 * $u) (0.65 * $u) $false 'EFECTO' $white $u
+  Draw-Button $g ($w - 1.7 * $u) $u (1.3 * $u) (0.6 * $u) $false 'START' $white $u
+  Draw-Button $g ($w - 4.8 * $u) $u (1.0 * $u) (0.55 * $u) $false 'BACK' $white $u
+  $cx = $w / 2
+  Draw-Button $g $cx (0.8 * $u) (1.1 * $u) (0.5 * $u) $false 'MENU' $white $u
+  Write-Center $g 'Jugador 1' (0.45 * $u) $soft $cx (1.55 * $u) 'Regular'
+  $bmp.Save((Join-Path $out $file)); $g.Dispose(); $bmp.Dispose()
+}
+
 $bmp, $g = New-Canvas 1600 560
 Draw-Back $g 1600 560 '#0a2a6b' '#04102e' '#4fc3ff'
 foreach ($i in 0..3) {
@@ -163,4 +205,5 @@ $bmp.Save((Join-Path $out 'banner.png')); $g.Dispose(); $bmp.Dispose()
 Draw-Pad 'control-xbox.png' $false '#0a2a6b' '#04102e' '#4fc3ff'
 Draw-Pad 'control-playstation.png' $true '#05050f' '#141044' '#8b7bff'
 Draw-Arcade 'control-arcade.png' '#0a2a6b' '#04102e' '#4fc3ff'
+Draw-Football 'control-futbol.png' '#0a2a6b' '#04102e' '#4fc3ff'
 "imagenes en $out"

@@ -47,6 +47,15 @@ final class Options {
         return p.getBoolean("leverStick", false);
     }
 
+    static boolean buzzPerButton(SharedPreferences p) {
+        return p.getBoolean("buzzButtons", true);
+    }
+
+    /** Futbol: empujar el stick mas alla del borde tambien corre. */
+    static boolean autoSprint(SharedPreferences p) {
+        return p.getBoolean("autoSprint", true);
+    }
+
     static boolean autoPause(SharedPreferences p) {
         return p.getBoolean("autopause", true);
     }

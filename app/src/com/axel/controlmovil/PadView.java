@@ -36,6 +36,8 @@ final class PadView extends View implements SensorEventListener {
         final boolean round;
         final String label;
         final int color;
+        String sub; // lo que hace al defender
+        int buzz = Haptics.SOFT;
 
         Button(int id, RectF box, boolean round, String label, int color) {
             this.id = id;
@@ -47,7 +49,10 @@ final class PadView extends View implements SensorEventListener {
     }
 
     private final Link link;
-    private final boolean ps, arcade, leverAsStick;
+    private final boolean ps, arcade, leverAsStick, buzzPerButton, autoSprint;
+    private final int football; // 0 no, 1 FIFA / EA FC, 2 eFootball
+    private final String name;
+    private long welcomeUntil;
     private final Theme theme;
     // Palanca arcade: donde esta la bola (-1 a 1) y su sitio de reposo.
     private final float[] leverHome = new float[2];
@@ -82,12 +87,16 @@ final class PadView extends View implements SensorEventListener {
     private SensorManager sensors;
     private int shakeMask;
 
-    PadView(Context context, Link link, boolean ps, boolean arcade, Theme theme, SharedPreferences prefs, Haptics haptics,
+    PadView(Context context, Link link, int mode, Theme theme, SharedPreferences prefs, Haptics haptics,
             Runnable onMenu) {
         super(context);
         this.link = link;
-        this.ps = ps;
-        this.arcade = arcade;
+        this.ps = mode == HomeScreen.PLAYSTATION;
+        this.arcade = mode == HomeScreen.ARCADE;
+        this.football = mode == HomeScreen.FIFA ? 1 : mode == HomeScreen.EFOOTBALL ? 2 : 0;
+        this.buzzPerButton = Options.buzzPerButton(prefs);
+        this.autoSprint = Options.autoSprint(prefs);
+        this.name = Options.playerName(prefs);
         this.leverAsStick = Options.leverAsStick(prefs);
         this.theme = theme;
         this.onMenu = onMenu;
@@ -99,7 +108,14 @@ final class PadView extends View implements SensorEventListener {
     void setStatus(String text) {
         if (text.equals(status)) return;
         status = text;
-        if (text.startsWith("Jugador ")) player = text.charAt(text.length() - 1) - '0';
+        if (text.startsWith("Jugador ")) {
+            player = text.charAt(text.length() - 1) - '0';
+            if (!link.welcomed) {
+                link.welcomed = true;
+                welcomeUntil = SystemClock.uptimeMillis() + 2200;
+                postDelayed(this::invalidate, 2250);
+            }
+        }
         invalidate();
     }
 
@@ -115,7 +131,18 @@ final class PadView extends View implements SensorEventListener {
     }
 
     private void add(int id, float x, float y, float halfW, float halfH, boolean round, String label, int color) {
-        buttons.add(new Button(id, new RectF(x - halfW, y - halfH, x + halfW, y + halfH), round, label, color));
+        Button b = new Button(id, new RectF(x - halfW, y - halfH, x + halfW, y + halfH), round, label, color);
+        b.buzz = id == A ? Haptics.SHORT : id == B ? Haptics.LONG : id == X ? Haptics.DOUBLE
+                : id == Y ? Haptics.TRIPLE : Haptics.SOFT;
+        buttons.add(b);
+    }
+
+    /** Botón de fútbol: nombre de la jugada, su firma de vibración y lo que hace al defender. */
+    private void action(int id, float x, float y, float r, String label, String sub, int buzz, int color) {
+        add(id, x, y, r, r, true, label, color);
+        Button b = buttons.get(buttons.size() - 1);
+        b.sub = sub;
+        b.buzz = buzz;
     }
 
     /** Xbox y PlayStation. */
@@ -152,6 +179,31 @@ final class PadView extends View implements SensorEventListener {
         add(R3, w - 5.6f * u, top + 5.2f * u, 0.6f * u, 0.6f * u, true, "R3", white);
     }
 
+    /** Fútbol como en el celular: stick a la izquierda y jugadas grandes bajo el pulgar derecho. */
+    private void layoutFootball(int w, float top, float u) {
+        circle(leftStick, 3.5f * u, top + 6.6f * u, 2.1f * u);
+        circle(rightStick, w - 9.9f * u, top + 6f * u, 1.3f * u); // regates
+        circle(dpad, 7.6f * u, top + 8.6f * u, 1.2f * u); // tácticas
+
+        // FIFA tira con B y centra con X; eFootball al revés.
+        int shoot = football == 1 ? B : X, cross = football == 1 ? X : B;
+        int green = 0xff5ec46a, red = 0xffe4575f, blue = 0xff5a8dee, yellow = 0xfff2c84b;
+        action(shoot, w - 4.3f * u, top + 7.9f * u, 1.5f * u, "TIRO",
+                football == 1 ? "entrada" : null, Haptics.LONG, red);
+        action(A, w - 7.3f * u, top + 8.1f * u, 1.25f * u, "PASE",
+                football == 1 ? "contener" : "presionar", Haptics.SHORT, green);
+        action(Y, w - 4.6f * u, top + 4.9f * u, 1.2f * u, "HUECO", "portero", Haptics.DOUBLE, yellow);
+        action(cross, w - 1.7f * u, top + 6.1f * u, 1.2f * u, "CENTRO", "barrida", Haptics.TRIPLE, blue);
+        action(RT, w - 1.4f * u, top + 8.6f * u, 1.25f * u, "CORRER", null, Haptics.SOFT, theme.text);
+
+        int white = theme.text;
+        add(LT, 1.9f * u, top + u, 1.6f * u, 0.7f * u, false, football == 1 ? "CUBRIR" : "MARCAR", white);
+        add(LB, 1.9f * u, top + 2.6f * u, 1.6f * u, 0.65f * u, false, "CAMBIAR", white);
+        add(RB, w - 1.9f * u, top + 2.6f * u, 1.6f * u, 0.65f * u, false, football == 1 ? "EFECTO" : "APOYO", white);
+        add(START, w - 1.7f * u, top + u, 1.3f * u, 0.6f * u, false, "START", white);
+        add(BACK, w - 4.8f * u, top + u, 1f * u, 0.55f * u, false, "BACK", white);
+    }
+
     /** Maquinita: palanca a la izquierda y 8 botones grandes en dos filas. */
     private void layoutArcade(int w, float top, float u) {
         // Sin sticks: quedan fuera de la pantalla.
@@ -185,6 +237,7 @@ final class PadView extends View implements SensorEventListener {
 
         float cx = w / 2f;
         if (arcade) layoutArcade(w, top, u);
+        else if (football > 0) layoutFootball(w, top, u);
         else layoutClassic(w, top, u);
 
         // Botones combo arriba; solo los que tienen algo guardado.
@@ -198,7 +251,7 @@ final class PadView extends View implements SensorEventListener {
             add(REC, cx + 2.5f * u, top + 0.8f * u, 0.9f * u, 0.5f * u, false, "REC", 0xffff4d5e);
         }
         float half = Math.max(1.2f * u, Math.min(2.6f * u, cx - 8.15f * u));
-        if (!Options.gesturesOn(prefs)) gestureBox.setEmpty();
+        if (!Options.gesturesOn(prefs) || football > 0) gestureBox.setEmpty();
         else if (arcade) gestureBox.set(6.5f * u, top + 4.4f * u, Math.max(7.9f * u, w - 10.7f * u), top + 9.6f * u);
         else gestureBox.set(cx - half, top + 5f * u, cx + half, top + 9.8f * u);
 
@@ -256,8 +309,14 @@ final class PadView extends View implements SensorEventListener {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(on ? theme.onAccent() : b.color);
             paint.setTextSize(b.label.length() > 2 ? unit * 0.45f : unit * 0.7f);
-            canvas.drawText(recording ? "PARAR" : b.label, b.box.centerX(),
-                    b.box.centerY() - (paint.ascent() + paint.descent()) / 2, paint);
+            float middle = b.box.centerY() - (paint.ascent() + paint.descent()) / 2;
+            if (b.sub != null) middle -= unit * 0.22f;
+            canvas.drawText(recording ? "PARAR" : b.label, b.box.centerX(), middle, paint);
+            if (b.sub != null) {
+                paint.setColor(on ? theme.onAccent() : theme.soft);
+                paint.setTextSize(unit * 0.34f);
+                canvas.drawText(b.sub, b.box.centerX(), middle + unit * 0.5f, paint);
+            }
         }
 
         if (arcade) {
@@ -267,12 +326,37 @@ final class PadView extends View implements SensorEventListener {
             drawStick(canvas, rightStick, rightX, rightY);
             drawDpad(canvas);
         }
+        if (football > 0) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(theme.soft);
+            paint.setTextSize(unit * 0.36f);
+            canvas.drawText("REGATE", rightStick[0], rightStick[1] - rightStick[2] - unit * 0.2f, paint);
+        }
 
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(player > 0 ? theme.text : theme.soft);
         paint.setTextSize(unit * 0.45f);
         canvas.drawText(recorded != null ? "Grabando…" : status, getWidth() / 2f,
                 (getHeight() - 10 * unit) / 2 + 1.68f * unit, paint);
+        if (SystemClock.uptimeMillis() < welcomeUntil) drawWelcome(canvas);
+    }
+
+    /** Saludo con tu nombre y tu color; no bloquea los toques. */
+    private void drawWelcome(Canvas canvas) {
+        float cx = getWidth() / 2f, cy = getHeight() / 2f;
+        RectF card = new RectF(cx - 6 * unit, cy - 2.2f * unit, cx + 6 * unit, cy + 2.2f * unit);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor((playerColor() & 0xffffff) | 0xee000000);
+        canvas.drawRoundRect(card, unit * 0.6f, unit * 0.6f, paint);
+        paint.setColor(0xffffffff);
+        paint.setTextSize(unit * 0.6f);
+        canvas.drawText("¡Hola!", cx, cy - 1.1f * unit, paint);
+        paint.setTextSize(unit * 1.3f);
+        paint.setFakeBoldText(true);
+        canvas.drawText(name, cx, cy + 0.35f * unit, paint);
+        paint.setFakeBoldText(false);
+        paint.setTextSize(unit * 0.6f);
+        canvas.drawText("Jugador " + player, cx, cy + 1.55f * unit, paint);
     }
 
     private void drawStick(Canvas canvas, float[] c, float x, float y) {
@@ -382,7 +466,7 @@ final class PadView extends View implements SensorEventListener {
                     owner = OWNER_LSTICK;
                     leftStick[0] = x;
                     leftStick[1] = y;
-                } else if (x > getWidth() * 0.6f && !owners.containsValue(OWNER_RSTICK)) {
+                } else if (football == 0 && x > getWidth() * 0.6f && !owners.containsValue(OWNER_RSTICK)) {
                     owner = OWNER_RSTICK;
                     rightStick[0] = x;
                     rightStick[1] = y;
@@ -418,6 +502,7 @@ final class PadView extends View implements SensorEventListener {
                 float[] c = owner == OWNER_LSTICK ? leftStick : rightStick;
                 float dx = (x - c[0]) / c[2], dy = (c[1] - y) / c[2];
                 float length = (float) Math.hypot(dx, dy);
+                if (football > 0 && autoSprint && owner == OWNER_LSTICK && length > 1.35f) now |= 1 << RT;
                 if (length > 1) {
                     dx /= length;
                     dy /= length;
@@ -455,7 +540,7 @@ final class PadView extends View implements SensorEventListener {
         }
 
         int fresh = now & ~pressed;
-        if (fresh != 0) haptics.tap();
+        if (fresh != 0) buzz(fresh);
         pressed = now;
         for (int i = 0; i < Options.COMBOS; i++) {
             if ((fresh & (1 << (COMBO + i))) != 0 && !Options.held(prefs, i)) play(i);
@@ -476,6 +561,18 @@ final class PadView extends View implements SensorEventListener {
         publish();
         invalidate();
         return true;
+    }
+
+    private void buzz(int fresh) {
+        if (buzzPerButton) {
+            for (Button b : buttons) {
+                if ((fresh & (1 << b.id)) != 0) {
+                    haptics.tap(b.buzz);
+                    return;
+                }
+            }
+        }
+        haptics.tap();
     }
 
     // ---- Gestos ----

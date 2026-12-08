@@ -11,6 +11,7 @@ import android.os.Vibrator;
  */
 final class Haptics {
     private final Vibrator vibrator;
+    static final int SHORT = 0, LONG = 1, DOUBLE = 2, TRIPLE = 3, SOFT = 4;
     int level = 2;
     private boolean rumbling;
 
@@ -24,6 +25,22 @@ final class Haptics {
         long ms = level == 1 ? 8 : level == 2 ? 18 : 35;
         if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
         else vibrator.vibrate(ms);
+    }
+
+    /** Toque con "firma" propia para reconocer el botón sin mirar. */
+    void tap(int style) {
+        if (level == 0 || rumbling) return;
+        long base = level == 1 ? 10 : level == 2 ? 22 : 38;
+        if (style == LONG) pulse(new long[]{0, base * 4});
+        else if (style == DOUBLE) pulse(new long[]{0, base, 60, base});
+        else if (style == TRIPLE) pulse(new long[]{0, base, 45, base, 45, base});
+        else if (style == SOFT) pulse(new long[]{0, base / 2 + 3});
+        else pulse(new long[]{0, base});
+    }
+
+    private void pulse(long[] pattern) {
+        if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+        else vibrator.vibrate(pattern, -1);
     }
 
     /** Vibración que pide el juego; dura hasta que el juego la apague. */

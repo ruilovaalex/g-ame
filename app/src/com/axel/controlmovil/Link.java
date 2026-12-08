@@ -27,6 +27,7 @@ final class Link {
     // Estado actual, escrito por la pantalla y leído por el hilo de envío.
     volatile int buttons, lt, rt, lx, ly, rx, ry;
     volatile boolean autoPause;
+    boolean welcomed; // la bienvenida sale una vez por conexion
     private volatile boolean interrupted;
     private final String name;
 

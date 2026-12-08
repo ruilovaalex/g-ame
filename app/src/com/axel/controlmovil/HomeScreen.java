@@ -19,11 +19,12 @@ import java.util.List;
 
 /** Pantalla de inicio: busca la PC y se conecta con un toque. */
 final class HomeScreen extends LinearLayout {
-    static final int XBOX = 0, PLAYSTATION = 1, MOUSE = 2, ARCADE = 3;
+    static final int XBOX = 0, PLAYSTATION = 1, MOUSE = 2, ARCADE = 3, FIFA = 4, EFOOTBALL = 5;
     // Controles de la lista: para uno nuevo se agrega aqui su numero, nombre e icono.
-    static final int[] PADS = {XBOX, PLAYSTATION, ARCADE};
-    static final String[] PAD_NAMES = {"Xbox", "PlayStation", "Arcade (maquinita)"};
-    private static final String[] PAD_ICONS = {"modo_a", "modo_b", "stick"};
+    static final int[] PADS = {XBOX, PLAYSTATION, ARCADE, FIFA, EFOOTBALL};
+    static final String[] PAD_NAMES = {"Xbox", "PlayStation", "Arcade (maquinita)",
+            "Fútbol: FIFA / EA FC", "Fútbol: eFootball"};
+    private static final String[] PAD_ICONS = {"modo_a", "modo_b", "stick", "jugadores", "jugadores"};
 
     interface Connector {
         void connect(String name, String ip);

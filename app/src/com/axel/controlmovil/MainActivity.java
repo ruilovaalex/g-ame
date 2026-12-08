@@ -77,13 +77,12 @@ public class MainActivity extends Activity {
             openDesk();
             return;
         }
-        // La maquinita se presenta en la PC como un control de Xbox.
+        // La maquinita y el futbol se presentan en la PC como un control de Xbox.
         boolean ps = mode == HomeScreen.PLAYSTATION;
         if (link == null) link = newLink(ps);
         else link.ps = ps; // la PC cambia el control virtual sin quitarte tu número de jugador
         link.autoPause = Options.autoPause(prefs);
-        pad = new PadView(this, link, ps, mode == HomeScreen.ARCADE, Theme.ALL[prefs.getInt("theme", 0)],
-                prefs, haptics, this::gameMenu);
+        pad = new PadView(this, link, mode, Theme.ALL[prefs.getInt("theme", 0)], prefs, haptics, this::gameMenu);
         setContentView(pad);
         immersive();
     }

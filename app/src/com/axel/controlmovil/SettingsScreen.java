@@ -107,6 +107,21 @@ final class SettingsScreen extends ScrollView {
             chip(levers, "Stick", asStick, () -> prefs.edit().putBoolean("leverStick", true).apply());
         }
 
+        int control = prefs.getInt("mode", HomeScreen.XBOX);
+        if (control == HomeScreen.FIFA || control == HomeScreen.EFOOTBALL) {
+            section("Correr con el stick", "Empuja el stick más allá del borde para correr.", "stick");
+            boolean sprint = Options.autoSprint(prefs);
+            LinearLayout sprints = row();
+            chip(sprints, "Activado", sprint, () -> prefs.edit().putBoolean("autoSprint", true).apply());
+            chip(sprints, "Solo con CORRER", !sprint, () -> prefs.edit().putBoolean("autoSprint", false).apply());
+        }
+
+        section("Vibración por botón", "Cada botón se siente distinto: corto, largo, doble o triple.", "vibracion");
+        boolean perButton = Options.buzzPerButton(prefs);
+        LinearLayout buzzes = row();
+        chip(buzzes, "Distinta", perButton, () -> prefs.edit().putBoolean("buzzButtons", true).apply());
+        chip(buzzes, "Igual en todos", !perButton, () -> prefs.edit().putBoolean("buzzButtons", false).apply());
+
         section("Stick flotante", "El stick aparece donde pones el dedo.", "stick");
         boolean floating = Options.floating(prefs);
         LinearLayout row = row();

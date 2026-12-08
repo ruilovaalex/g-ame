@@ -36,6 +36,19 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
+## Implementadas en la 0.9
+Falta que Axel las pruebe en su celular y con el juego.
+- [x] **Control de fútbol** (FIFA / EA FC y eFootball).
+- [x] **Vibración distinta para cada botón.**
+- [x] **Bienvenida con tu nombre y tu color.**
+
+## Anotadas por Axel para después
+- [ ] **Pasar la ventana a la TV** o al segundo monitor.
+- [ ] **Estado de la PC:** temperatura y uso mientras juegas.
+- [ ] **Escáner:** foto de un documento que aparece en la PC.
+- [ ] **Respaldo de ajustes** para no perderlos al cambiar de celular.
+- [ ] **Temas de temporada:** Navidad, Halloween y otras festividades.
+
 ## Implementadas en la 0.8
 Falta que Axel las pruebe en su celular.
 - [x] **Cambiar de control desde MENÚ** sin desconectarse.
@@ -58,7 +71,7 @@ Listas en el código; la parte de la PC se probó con celulares simulados. Falta
 - [x] **Agitar para cargar.**
 - [x] **Probador de botones** en el receptor.
 
-## Para la 0.9: conectar
+## Próxima tanda: conectar
 - [ ] **Receptor que se actualiza solo.**
 - [ ] **QR en el receptor** para descargar la app.
 - [ ] **Control desde el navegador:** el invitado escanea un QR y juega sin instalar nada (también iPhone; Safari no permite vibrar).
@@ -66,7 +79,7 @@ Listas en el código; la parte de la PC se probó con celulares simulados. Falta
 - [ ] **Conexión cifrada** entre app y receptor (cambia la versión del protocolo).
 - [ ] **Instalador** e **indicador de señal** (ver abajo).
 
-## Para la 1.0: estilo
+## Próxima tanda: estilo
 - [ ] **Arranque y sonidos estilo PS2** (propios, sin copiar los originales).
 - [ ] **Fondo con foto propia** como tema.
 - [ ] **Vibración con el sonido** de la PC, para juegos sin vibración.

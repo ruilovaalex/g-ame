@@ -1,5 +1,11 @@
 # Versiones de G-AME
 
+## 0.9
+- **Control de fútbol** como el del celular, en dos versiones: FIFA / EA FC y eFootball.
+- Correr también empujando el stick más allá del borde (se puede apagar).
+- **Vibración distinta por botón**: corta, larga, doble o triple (se puede apagar).
+- **Bienvenida** con tu nombre y tu color al conectar.
+
 ## 0.8
 - **Cambiar de control desde MENÚ** (Xbox, PlayStation, Arcade o mouse) sin desconectarte y conservando tu número de jugador.
 - **Ir al inicio ya no desconecta:** aparece *Volver al juego*. Solo *Desconectar* corta la conexión.
