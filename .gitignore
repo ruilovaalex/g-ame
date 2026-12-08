@@ -1,0 +1,12 @@
+# Compilados (la APK y el receptor se publican en Releases)
+build/
+entrega/
+receptor/bin/
+receptor/obj/
+
+# Datos locales y claves
+aprobados.txt
+ajustes.txt
+*.keystore
+*.jks
+.claude/
