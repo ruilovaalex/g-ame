@@ -25,6 +25,11 @@ sealed class Player : IDisposable
     public long LastSeen;
     public bool Neutral = true;
     public volatile byte Large, Small;
+    // Lo que se esta presionando ahora, para el probador de la ventana.
+    public int Buttons, Lt, Rt, Lx, Ly, Rx, Ry;
+    // Pausa automatica si el celular se interrumpe.
+    public bool AutoPause, Paused;
+    public long PauseUntil;
 
     public Player(ViGEmClient client, int id, bool ps)
     {
@@ -55,6 +60,14 @@ sealed class Player : IDisposable
             BinaryPrimitives.ReadInt16LittleEndian(d.AsSpan(20)), BinaryPrimitives.ReadInt16LittleEndian(d.AsSpan(22)));
     }
 
+    /// <summary>Pulsa Start un instante para pausar el juego.</summary>
+    public void Pause(long now)
+    {
+        Paused = true;
+        PauseUntil = now + 150;
+        Set(1 << 7, 0, 0, 0, 0, 0, 0);
+    }
+
     public void Release()
     {
         Set(0, 0, 0, 0, 0, 0, 0);
@@ -64,6 +77,7 @@ sealed class Player : IDisposable
     void Set(int b, byte lt, byte rt, short lx, short ly, short rx, short ry)
     {
         Neutral = false;
+        Buttons = b; Lt = lt; Rt = rt; Lx = lx; Ly = ly; Rx = rx; Ry = ry;
         bool On(int bit) => (b & (1 << bit)) != 0;
         if (xbox != null)
         {

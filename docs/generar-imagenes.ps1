@@ -100,10 +100,11 @@ function Draw-Pad($file, $ps, $top, $bottom, $accent) {
   Draw-Button $g ($cx + 2.4 * $u) (3.8 * $u) $u (0.55 * $u) $false $names[6] $white $u
   Draw-Button $g (5.6 * $u) (5.2 * $u) (0.6 * $u) (0.6 * $u) $true 'L3' $white $u
   Draw-Button $g ($w - 5.6 * $u) (5.2 * $u) (0.6 * $u) (0.6 * $u) $true 'R3' $white $u
-  Draw-Button $g ($cx - 0.95 * $u) (6.0 * $u) (0.72 * $u) (0.72 * $u) $true 'C1' $acc $u
-  Draw-Button $g ($cx + 0.95 * $u) (6.0 * $u) (0.72 * $u) (0.72 * $u) $true 'C2' $acc $u
+  Draw-Button $g ($cx - 4.2 * $u) (2.4 * $u) (0.65 * $u) (0.65 * $u) $true 'C1' $acc $u
+  Draw-Button $g ($cx - 2.5 * $u) (2.4 * $u) (0.65 * $u) (0.65 * $u) $true 'C2' $acc $u
+  Draw-Button $g ($cx + 2.5 * $u) (0.8 * $u) (0.9 * $u) (0.5 * $u) $false 'REC' (Rgb '#ff4d5e') $u
   Draw-Button $g $cx (0.8 * $u) (1.1 * $u) (0.5 * $u) $false 'MENU' $white $u
-  Write-Center $g 'Jugador 1' (0.5 * $u) (Rgb '#9fbbe6') $cx (2.2 * $u) 'Regular'
+  Write-Center $g 'Jugador 1' (0.45 * $u) (Rgb '#9fbbe6') $cx (1.55 * $u) 'Regular'
   $bmp.Save((Join-Path $out $file)); $g.Dispose(); $bmp.Dispose()
 }
 

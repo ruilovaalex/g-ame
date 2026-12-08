@@ -8,7 +8,7 @@ using System.Net.Sockets;
 using System.Text;
 using Nefarius.ViGEm.Client;
 
-record PlayerInfo(string Name, bool Ps);
+record PlayerInfo(string Name, bool Ps, int Buttons = 0, int Lt = 0, int Rt = 0, int Lx = 0, int Ly = 0, int Rx = 0, int Ry = 0, bool Paused = false);
 record Request(int Id, string Name, string Address);
 record Snapshot(PlayerInfo?[] Players, Request? Pending, IReadOnlyList<(int Id, string Name)> Approved, string? Mouse);
 
@@ -133,8 +133,14 @@ sealed class Server : IDisposable
             var p = players[i];
             if (p == null) continue;
             // Si el celular deja de enviar, se sueltan los botones para que no queden pegados.
-            if (!p.Neutral && now - p.LastSeen > 500) p.Release();
-            if (now - p.LastSeen > 30000) Remove(i);
+            if (p.PauseUntil > 0)
+            {
+                if (now >= p.PauseUntil) { p.Release(); p.PauseUntil = 0; }
+            }
+            else if (!p.Neutral && now - p.LastSeen > 500) p.Release();
+            if (p.AutoPause && !p.Paused && now - p.LastSeen > 1500) p.Pause(now);
+            // En pausa se conserva mas tiempo para que el juego no pierda el control.
+            if (now - p.LastSeen > (p.Paused ? 300000 : 30000)) Remove(i);
         }
         if (pending != null && now - pendingSeen > 5000) pending = null;
     }
@@ -155,8 +161,8 @@ sealed class Server : IDisposable
         {
             var name = new string(Encoding.UTF8.GetString(d, 8, n - 8).Where(c => !char.IsControl(c) && c != '|').Take(30).ToArray());
             if (names.Count < 50 || names.ContainsKey(id)) names[id] = name;
-            // Actualiza los permitidos que se guardaron sin nombre.
-            if (name.Length > 0 && approved.GetValueOrDefault(id) == "Celular")
+            // El nombre de jugador puede cambiarse en la app.
+            if (name.Length > 0 && approved.TryGetValue(id, out var saved) && saved != name)
             {
                 approved[id] = name;
                 Save();
@@ -190,7 +196,15 @@ sealed class Server : IDisposable
         int slot = Array.FindIndex(players, p => p != null && p.Id == id);
         if (type == 3)
         {
-            if (slot >= 0) Remove(slot);
+            if (slot < 0) return;
+            var leaving = players[slot]!;
+            // Interrupcion (llamada, cambio de app): se pausa y se guarda el sitio.
+            if ((d[11] & 2) != 0 && leaving.AutoPause)
+            {
+                if (!leaving.Paused) leaving.Pause(now);
+                leaving.LastSeen = now;
+            }
+            else Remove(slot);
             return;
         }
 
@@ -210,13 +224,17 @@ sealed class Server : IDisposable
         if (unchecked((int)(seq - player.Seq)) <= 0 && now - player.LastSeen < 500) return;
         player.Seq = seq;
         player.LastSeen = now;
+        player.AutoPause = (d[11] & 1) != 0;
+        player.Paused = false;
+        player.PauseUntil = 0;
         player.Apply(d);
         Reply(remote, 0, slot + 1, player.Large, player.Small);
     }
 
     void Publish(long now)
     {
-        var list = players.Select(p => p == null ? null : new PlayerInfo(approved.GetValueOrDefault(p.Id, "Celular"), p.IsPs)).ToArray();
+        var list = players.Select(p => p == null ? null : new PlayerInfo(approved.GetValueOrDefault(p.Id, "Celular"), p.IsPs,
+            p.Buttons, p.Lt, p.Rt, p.Lx, p.Ly, p.Rx, p.Ry, p.Paused)).ToArray();
         var mouse = mouseSeen > 0 && now - mouseSeen < 1500 ? approved.GetValueOrDefault(mouseId) : null;
         snapshot = new Snapshot(list, pending, approved.Select(a => (a.Key, a.Value)).ToList(), mouse);
     }

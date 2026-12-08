@@ -26,6 +26,9 @@ final class Link {
 
     // Estado actual, escrito por la pantalla y leído por el hilo de envío.
     volatile int buttons, lt, rt, lx, ly, rx, ry;
+    volatile boolean autoPause;
+    private volatile boolean interrupted;
+    private final String name;
 
     private final String host;
     private final int clientId;
@@ -33,7 +36,9 @@ final class Link {
     private final Listener listener;
     private volatile boolean running = true;
 
-    Link(String host, int clientId, boolean ps, Listener listener) {
+    Link(String host, int clientId, String name, boolean ps, boolean autoPause, Listener listener) {
+        this.name = name;
+        this.autoPause = autoPause;
         this.host = host;
         this.clientId = clientId;
         this.ps = ps;
@@ -41,14 +46,17 @@ final class Link {
         new Thread(this::run).start();
     }
 
-    void stop() {
+    /** interrupted: salida no deseada (llamada, cambio de app); la PC pausa el juego. */
+    void stop(boolean interrupted) {
+        this.interrupted = interrupted;
         running = false;
     }
 
     private byte[] packet(int type, int seq) {
         ByteBuffer b = ByteBuffer.allocate(28).order(ByteOrder.LITTLE_ENDIAN);
         b.put((byte) 'C').put((byte) 'M').put((byte) 2).put((byte) type);
-        b.putInt(clientId).putShort((short) 0).put((byte) (ps ? 1 : 0)).put((byte) 0);
+        b.putInt(clientId).putShort((short) 0).put((byte) (ps ? 1 : 0));
+        b.put((byte) ((autoPause ? 1 : 0) | (type == 3 && interrupted ? 2 : 0)));
         b.putShort((short) buttons).put((byte) lt).put((byte) rt);
         b.putShort((short) lx).putShort((short) ly).putShort((short) rx).putShort((short) ry);
         b.putInt(seq);
@@ -68,7 +76,7 @@ final class Link {
                 long now = System.currentTimeMillis();
                 if (now - lastHello >= 1000) {
                     lastHello = now;
-                    hello(socket, address, clientId);
+                    hello(socket, address, clientId, name);
                 }
                 // Envía al instante si algo cambió; si no, cada 40 ms para seguir conectado.
                 if (now - lastSent >= 40 || !java.util.Arrays.equals(data, last)) {
@@ -127,8 +135,8 @@ final class Link {
     }
 
     /** Le dice a la PC el nombre de este celular. */
-    static void hello(DatagramSocket socket, InetAddress to, int clientId) {
-        byte[] name = android.os.Build.MODEL.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    static void hello(DatagramSocket socket, InetAddress to, int clientId, String player) {
+        byte[] name = player.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         ByteBuffer b = ByteBuffer.allocate(8 + name.length).order(ByteOrder.LITTLE_ENDIAN);
         b.put((byte) 'C').put((byte) 'M').put((byte) 2).put((byte) 5).putInt(clientId).put(name);
         send(socket, b.array(), to);

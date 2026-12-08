@@ -1,5 +1,16 @@
 # Versiones de G-AME
 
+## 0.6
+- **Pausa automática:** si te llaman, sales de la app o se corta la señal, el receptor pulsa Start. Se puede apagar en Ajustes.
+- **Menú en partida:** MENÚ ya no desconecta; permite continuar, cambiar ajustes sin salir o salir.
+- **Nombre de jugador** en vez del modelo del celular.
+- **Color por jugador:** el 1 azul y el 2 rojo.
+- **Combos:** ahora incluyen el stick izquierdo y se pueden grabar jugando con el botón REC.
+- **Gestos:** deslizar o hacer un círculo en el centro lanza un combo.
+- **Agitar:** sacudir el celular mantiene un botón.
+- **Probador de botones** en las tarjetas de jugador del receptor.
+- Hay que actualizar los dos: la app y el receptor.
+
 ## 0.5
 - Iconos nuevos estilo PS2 en la app, el receptor y la portada.
 

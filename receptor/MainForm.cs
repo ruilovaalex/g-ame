@@ -160,22 +160,21 @@ sealed class MainForm : Form
         for (int i = 0; i < Server.MaxPlayers; i++)
         {
             var p = state.Players[i];
-            Card(g, t, new RectangleF(24, y, W - 48, 70), p != null ? t.Accent : t.Edge);
-            using (var dot = new SolidBrush(p != null ? t.Accent : Color.FromArgb(60, t.Soft)))
+            // Cada jugador tiene su color: 1 azul y 2 rojo, igual que en el celular.
+            var color = i == 0 ? Color.FromArgb(61, 139, 255) : Color.FromArgb(255, 77, 94);
+            Card(g, t, new RectangleF(24, y, W - 48, 70), p != null ? color : t.Edge);
+            using (var dot = new SolidBrush(p != null ? color : Color.FromArgb(60, color)))
                 g.FillEllipse(dot, 40, y + 19, 32, 32);
-            Write(g, $"{i + 1}", 13, FontStyle.Bold, p != null ? (t.Name == "Plata" ? Color.White : t.Bottom) : t.Text, 49, y + 23);
+            Write(g, $"{i + 1}", 13, FontStyle.Bold, p != null ? Color.White : t.Text, 49, y + 23);
             Write(g, p?.Name ?? $"Jugador {i + 1}", 12.5f, FontStyle.Bold, t.Text, 86, y + 13);
-            Write(g, p == null ? "Esperando un celular…" : p.Ps ? "Conectado como PlayStation" : "Conectado como Xbox",
-                9.5f, FontStyle.Regular, t.Soft, 87, y + 40);
+            Write(g, p == null ? "Esperando un celular…" : Pressed(p), 9.5f, FontStyle.Regular, t.Soft, 87, y + 40);
             if (p != null)
             {
-                using var halo = new SolidBrush(Color.FromArgb(60, Color.White));
-                g.FillEllipse(halo, W - 100, y + 6, 58, 58);
-                g.DrawImage(Picture(p.Ps ? "modo_b" : "modo_a"), W - 97, y + 9, 52, 52);
+                Stick(g, t, color, W - 112, y + 35, p.Lx, p.Ly);
+                Stick(g, t, color, W - 62, y + 35, p.Rx, p.Ry);
             }
             y += 80;
         }
-
         g.DrawImage(Picture("mouse"), 28, y - 3, 30, 30);
         Write(g, state.Mouse != null ? $"Mouse y teclado en uso: {state.Mouse}" : "Mouse y teclado: sin usar",
             9.5f, FontStyle.Regular, t.Soft, 64, y + 2);
@@ -201,6 +200,27 @@ sealed class MainForm : Form
             Button(g, t, new RectangleF(24 + i * 140, H - 62, 132, 32), Theme.All[i].Name, i == theme, () => SetTheme(index));
         }
         Write(g, "Minimiza para dejarlo junto al reloj", 8.5f, FontStyle.Regular, t.Soft, 118, H - 24);
+    }
+
+    /// <summary>Probador: nombra lo que se esta presionando.</summary>
+    static string Pressed(PlayerInfo p)
+    {
+        if (p.Paused) return "En pausa: celular interrumpido";
+        string[] names = p.Ps
+            ? new[] { "✕", "○", "□", "△", "L1", "R1", "Share", "Options", "L3", "R3", "▲", "▼", "◀", "▶", "PS" }
+            : new[] { "A", "B", "X", "Y", "LB", "RB", "Back", "Start", "L3", "R3", "▲", "▼", "◀", "▶", "Guide" };
+        var list = names.Where((_, bit) => (p.Buttons & (1 << bit)) != 0).ToList();
+        if (p.Lt > 0) list.Add(p.Ps ? "L2" : "LT");
+        if (p.Rt > 0) list.Add(p.Ps ? "R2" : "RT");
+        return list.Count > 0 ? string.Join("  ", list.Take(8)) : p.Ps ? "PlayStation · presiona para probar" : "Xbox · presiona para probar";
+    }
+
+    static void Stick(Graphics g, Theme t, Color color, float x, float y, int sx, int sy)
+    {
+        using var ring = new Pen(t.Edge, 1.4f);
+        using var dot = new SolidBrush(color);
+        g.DrawEllipse(ring, x - 19, y - 19, 38, 38);
+        g.FillEllipse(dot, x - 6 + sx / 32768f * 13, y - 6 - sy / 32768f * 13, 12, 12);
     }
 
     void SetTheme(int index)

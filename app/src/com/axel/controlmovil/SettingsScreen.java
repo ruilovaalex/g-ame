@@ -5,8 +5,12 @@ import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -56,6 +60,45 @@ final class SettingsScreen extends ScrollView {
         Icons.put(heading, "ajustes", 36);
         box.addView(heading);
 
+        section("Tu nombre", "Así te verá la PC. Se aplica al volver a conectar.", "app");
+        EditText name = new EditText(getContext());
+        name.setSingleLine();
+        name.setText(prefs.getString("name", ""));
+        name.setHint(android.os.Build.MODEL);
+        name.setTextColor(theme.text);
+        name.setHintTextColor(theme.soft);
+        name.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_ACTION_DONE);
+        name.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                prefs.edit().putString("name", s.toString()).apply();
+            }
+        });
+        box.addView(name);
+
+        section("Pausa automática", "Si te llaman, sales de la app o se corta la señal, se pulsa Start en el juego.", "jugadores");
+        boolean pause = Options.autoPause(prefs);
+        LinearLayout pauses = row();
+        chip(pauses, "Activada", pause, () -> prefs.edit().putBoolean("autopause", true).apply());
+        chip(pauses, "Apagada", !pause, () -> prefs.edit().putBoolean("autopause", false).apply());
+
+        boolean psNames = prefs.getInt("mode", HomeScreen.XBOX) == HomeScreen.PLAYSTATION;
+        section("Agitar", "Sacude el celular para mantener un botón (por ejemplo, cargar energía).", "vibracion");
+        LinearLayout shakes = row();
+        int shake = Options.shake(prefs);
+        chip(shakes, "No", shake < 0, () -> prefs.edit().putInt("shake", -1).apply());
+        for (int id : new int[]{0, 1, 2, 3, 4, 5, 20, 21}) {
+            chip(shakes, Options.label(id, psNames), shake == id, () -> prefs.edit().putInt("shake", id).apply());
+        }
+
         section("Stick flotante", "El stick aparece donde pones el dedo.", "stick");
         boolean floating = Options.floating(prefs);
         LinearLayout row = row();
@@ -81,6 +124,24 @@ final class SettingsScreen extends ScrollView {
         chip(row, "Activados", on, () -> prefs.edit().putBoolean("combos", true).apply());
         if (!on) return;
         for (int i = 0; i < Options.COMBOS; i++) comboEditor(i);
+
+        section("Gestos", "Desliza en el centro del control para lanzar un combo.", "stick");
+        boolean gestures = Options.gesturesOn(prefs);
+        LinearLayout choice = row();
+        chip(choice, "Apagados", !gestures, () -> prefs.edit().putBoolean("gestures", false).apply());
+        chip(choice, "Activados", gestures, () -> prefs.edit().putBoolean("gestures", true).apply());
+        if (!gestures) return;
+        for (int g = 0; g < Options.GESTURES.length; g++) {
+            int index = g;
+            box.addView(label(Options.GESTURES[g], 14, theme.text, false));
+            LinearLayout options = row();
+            int current = Options.gesture(prefs, g);
+            chip(options, "Nada", current < 0, () -> prefs.edit().putInt("g" + index, -1).apply());
+            for (int c = 0; c < Options.COMBOS; c++) {
+                int combo = c;
+                chip(options, "C" + (c + 1), current == c, () -> prefs.edit().putInt("g" + index, combo).apply());
+            }
+        }
     }
 
     private void comboEditor(int index) {
@@ -92,17 +153,21 @@ final class SettingsScreen extends ScrollView {
             if (text.length() > 0) text.append(order ? "  →  " : "  +  ");
             text.append(Options.label(id, ps));
         }
+        int steps = Options.recording(prefs, index).size();
+        if (steps > 0) text.append("Grabado jugando (").append(steps).append(" pasos). Tocar un botón de abajo lo reemplaza.");
         section("Combo " + (index + 1), text.length() > 0 ? text.toString() : "Vacío: toca los botones que quieras, en orden.", "combo");
 
+        // Dos filas: botones y cruceta, y direcciones del stick (S).
         LinearLayout keys = row();
-        for (int id : Options.IDS) {
+        for (int k = 0; k < Options.IDS.length; k++) {
+            if (k == 8) keys = row();
+            int id = Options.IDS[k];
             chip(keys, Options.label(id, ps), false, () -> {
                 List<Integer> list = Options.combo(prefs, index);
                 if (list.size() < 8) list.add(id);
                 Options.saveCombo(prefs, index, list);
             });
-        }
-        LinearLayout row = row();
+        }        LinearLayout row = row();
         chip(row, "A la vez", !order, () -> prefs.edit().putBoolean("order" + index, false).apply());
         chip(row, "Uno tras otro", order, () -> prefs.edit().putBoolean("order" + index, true).apply());
         chip(row, "Vaciar", false, () -> Options.saveCombo(prefs, index, new java.util.ArrayList<>()));

@@ -1,6 +1,7 @@
 package com.axel.controlmovil;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
@@ -15,7 +16,7 @@ public class MainActivity extends Activity {
     private DeskLink deskLink;
     private DeskScreen desk;
     private Haptics haptics;
-    private boolean resume, searching, inSettings;
+    private boolean resume, searching, inSettings, inGameSettings, playingPs;
     private long lastSearch;
     private String pcName = "", pcIp = "";
 
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
 
     private void connect(String name, String ip) {
         disconnect();
+        inGameSettings = false;
         pcName = name;
         pcIp = ip;
         prefs.edit().putString("ip", ip).apply();
@@ -75,19 +77,60 @@ public class MainActivity extends Activity {
     };
 
     private void showPad(boolean ps) {
-        link = new Link(pcIp, prefs.getInt("id", 0), ps, listener);
-        pad = new PadView(this, link, ps, Theme.ALL[prefs.getInt("theme", 0)], prefs, haptics, this::showHome);
+        playingPs = ps;
+        link = new Link(pcIp, prefs.getInt("id", 0), Options.playerName(prefs), ps, Options.autoPause(prefs), listener);
+        attachPad();
+    }
+
+    /** Crea la pantalla del control sobre la conexión actual. */
+    private void attachPad() {
+        inGameSettings = false;
+        pad = new PadView(this, link, playingPs, Theme.ALL[prefs.getInt("theme", 0)], prefs, haptics, this::gameMenu);
         setContentView(pad);
         immersive();
     }
 
     private void showDesk() {
-        deskLink = new DeskLink(pcIp, prefs.getInt("id", 0), listener);
-        desk = new DeskScreen(this, deskLink, Theme.ALL[prefs.getInt("theme", 0)], haptics, this::showHome);
+        deskLink = new DeskLink(pcIp, prefs.getInt("id", 0), Options.playerName(prefs), listener);
+        attachDesk();
+    }
+
+    private void attachDesk() {
+        inGameSettings = false;
+        desk = new DeskScreen(this, deskLink, Theme.ALL[prefs.getInt("theme", 0)], haptics, this::gameMenu);
         setContentView(desk);
         immersive();
     }
 
+    /** MENÚ no desconecta: un toque sin querer ya no te saca del juego. */
+    private void gameMenu() {
+        new AlertDialog.Builder(this)
+                .setTitle("Menú")
+                .setItems(new String[]{"Continuar", "Ajustes (sin desconectar)", "Salir"}, (dialog, which) -> {
+                    if (which == 1) gameSettings();
+                    else if (which == 2) showHome();
+                    else immersive();
+                })
+                .show();
+    }
+
+    private void gameSettings() {
+        inGameSettings = true;
+        haptics.rumble(false);
+        setContentView(new SettingsScreen(this, prefs, haptics, this::backToGame));
+        immersive();
+    }
+
+    private void backToGame() {
+        if (link != null) {
+            link.autoPause = Options.autoPause(prefs);
+            attachPad();
+        } else if (deskLink != null) {
+            attachDesk();
+        } else {
+            showHome();
+        }
+    }
     /** Si la PC dejó de responder, quizá cambió de IP: se busca por su nombre y se reconecta. */
     private void findAgain() {
         long now = System.currentTimeMillis();
@@ -108,8 +151,12 @@ public class MainActivity extends Activity {
     }
 
     private void disconnect() {
+        disconnect(false);
+    }
+
+    private void disconnect(boolean interrupted) {
         if (pad != null) pad.release();
-        if (link != null) link.stop();
+        if (link != null) link.stop(interrupted);
         link = null;
         pad = null;
         if (haptics != null) haptics.rumble(false);
@@ -136,8 +183,8 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         // Al salir se libera el control en la PC; al volver se reconecta solo.
-        if (pad != null || desk != null) {
-            disconnect();
+        if (link != null || deskLink != null) {
+            disconnect(true);
             resume = true;
         }
     }
@@ -153,7 +200,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (pad != null || desk != null || inSettings) showHome();
+        if (inGameSettings) backToGame();
+        else if (pad != null || desk != null) gameMenu();
+        else if (inSettings) showHome();
         else super.onBackPressed();
     }
 }

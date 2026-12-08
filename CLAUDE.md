@@ -5,7 +5,7 @@ Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 ## Qué es
 El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
 
-Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.5**.
+Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.6**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.
@@ -33,7 +33,7 @@ Cada versión: subir `versionCode`, `versionName` y `<Version>` del receptor, an
 | `app/src/.../PadView.java` | Dibujo del control y toques |
 | `app/src/.../HomeScreen.java`, `Theme.java` | Inicio y temas |
 | `receptor/` | WinForms en .NET 10. `Server.cs` (red y permisos), `Player.cs` (control virtual), `Desktop.cs` (SendInput), `MainForm.cs` (ventana) |
-| `app/src/.../SettingsScreen.java`, `Options.java`, `Haptics.java` | Ajustes: combos, stick flotante y vibración |
+| `app/src/.../SettingsScreen.java`, `Options.java`, `Haptics.java` | Ajustes: nombre, pausa, agitar, combos, gestos, stick flotante y vibración |
 | `docs/` | Imgenes de la portada y su generador (repite las medidas de `PadView`) |
 | `pruebas/` | Celulares simulados contra el receptor |
 | `compilar-apk.ps1` | aapt2, javac, d8, zipalign y apksigner |
@@ -47,12 +47,13 @@ Todo mensaje empieza con `'C' 'M' 2 tipo`. Enteros en little-endian. `id` es un 
 |---|---|---|
 | 1 | celular → PC | Buscar la PC |
 | 0x81 | PC → celular | Nombre de la PC (UTF-8) |
-| 2 | celular → PC | Estado, 28 bytes: `id`(4), 0(2), esPlayStation(1), 0(1), botones(2), LT(1), RT(1), LX, LY, RX, RY (int16), secuencia(4) |
+| 2 | celular → PC | Estado, 28 bytes: `id`(4), 0(2), esPlayStation(1), opciones(1), botones(2), LT(1), RT(1), LX, LY, RX, RY (int16), secuencia(4) |
 | 3 | celular → PC | Desconexión, mismo formato que 2 |
 | 4 | celular → PC | Mouse/teclado, 20 bytes: `id`(4), 0(2), clase(1), arg(1), a(int16), b(int16), secuencia(4) |
 | 5 | celular → PC | `id`(4) y nombre del celular |
 | 0x82 | PC → celular | estado, jugador, motor grande, motor chico |
 
+- Opciones (byte 11): bit 0 = pausa automática activada; bit 1 = interrumpido (solo en tipo 3): la PC pulsa Start y guarda el sitio.
 - Estado de la respuesta: 0 bien, 2 lleno, 3 pendiente de permiso, 4 rechazado.
 - Bits de botones: A, B, X, Y, LB, RB, Back, Start, L3, R3, Arriba, Abajo, Izquierda, Derecha, Guide (0 a 14).
 - Clase en tipo 4: 0 mantener viva, 1 mover (a, b), 2 clic (arg 0 izq. o 1 der.; a 1 = apretado), 3 rueda (a), 4 letra UTF-16 (a), 5 tecla (arg = código virtual, solo las de la lista en `Desktop.cs`).

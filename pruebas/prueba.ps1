@@ -18,9 +18,9 @@ function Read-Pads {
     }
   }
 }
-function New-Packet($type, $id, $ps, $buttons, $lt, $lx, $ly, $seq) {
+function New-Packet($type, $id, $ps, $buttons, $lt, $lx, $ly, $seq, $flags = 0) {
   $m = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $m
-  $w.Write([byte[]](67, 77, 2, $type)); $w.Write([int]$id); $w.Write([uint16]0); $w.Write([byte]$ps); $w.Write([byte]0)
+  $w.Write([byte[]](67, 77, 2, $type)); $w.Write([int]$id); $w.Write([uint16]0); $w.Write([byte]$ps); $w.Write([byte]$flags)
   $w.Write([uint16]$buttons); $w.Write([byte]$lt); $w.Write([byte]0)
   $w.Write([int16]$lx); $w.Write([int16]$ly); $w.Write([int16]0); $w.Write([int16]0); $w.Write([uint32]$seq)
   , $m.ToArray()
@@ -60,6 +60,19 @@ try {
   Read-Pads | Format-Table | Out-String
   Start-Sleep -Milliseconds 900
   "Sin senal:"; Read-Pads | Format-Table | Out-String
+  # Pausa automatica: un celular que se calla pulsa Start (0x10) hacia 1.5 s.
+  [void](Send-Packet $a (New-Packet 2 11 0 0 0 0 0 30 1))
+  $seen = $false
+  1..60 | ForEach-Object { if (@(Read-Pads | Where-Object { $_.Buttons -band 0x10 }).Count) { $seen = $true }; Start-Sleep -Milliseconds 40 }
+  "Pausa por silencio: $seen"
+  # Interrupcion (llamada): pausa y conserva el sitio.
+  [void](Send-Packet $a (New-Packet 2 11 0 0 0 0 0 31 1))
+  $bye = New-Packet 3 11 0 0 0 0 0 32 3
+  [void]$a.Send($bye, $bye.Length, '127.0.0.1', 28410)
+  $seen = $false
+  1..10 | ForEach-Object { if (@(Read-Pads | Where-Object { $_.Buttons -band 0x10 }).Count) { $seen = $true }; Start-Sleep -Milliseconds 20 }
+  Start-Sleep -Milliseconds 400
+  "Pausa por interrupcion: $seen; controles conectados: $(@(Read-Pads).Count)"
   $p0 = [Windows.Forms.Cursor]::Position
   [void](Send-Packet $c (New-Mouse 33 40 50)); Start-Sleep -Milliseconds 200
   "Mouse: x paso de $($p0.X) a $([Windows.Forms.Cursor]::Position.X)"

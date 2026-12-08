@@ -16,10 +16,12 @@ final class DeskLink {
     private final LinkedBlockingQueue<int[]> queue = new LinkedBlockingQueue<>();
     private final String host;
     private final int clientId;
+    private final String name;
     private final Link.Listener listener;
     private volatile boolean running = true;
 
-    DeskLink(String host, int clientId, Link.Listener listener) {
+    DeskLink(String host, int clientId, String name, Link.Listener listener) {
+        this.name = name;
         this.host = host;
         this.clientId = clientId;
         this.listener = listener;
@@ -45,7 +47,7 @@ final class DeskLink {
                 int[] e = queue.poll(200, TimeUnit.MILLISECONDS);
                 if (System.currentTimeMillis() - lastHello >= 1000) {
                     lastHello = System.currentTimeMillis();
-                    Link.hello(socket, address, clientId);
+                    Link.hello(socket, address, clientId, name);
                 }
                 if (e == null) e = new int[]{0, 0, 0, 0}; // mantiene viva la conexión
                 ByteBuffer b = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN);

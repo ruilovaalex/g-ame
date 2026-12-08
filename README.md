@@ -33,7 +33,11 @@
 | <img src="docs/iconos/jugadores.png" width="44" alt=""> | **2 jugadores** | Un celular por jugador |
 | <img src="docs/iconos/app.png" width="44" alt=""> | **Un toque** | La app encuentra tu PC; la primera vez pulsas *Permitir* |
 | <img src="docs/iconos/stick.png" width="44" alt=""> | **Stick flotante** | Aparece donde pones el dedo |
-| <img src="docs/iconos/combo.png" width="44" alt=""> | **Botones combo** | Hasta 4, a la vez o en secuencia. Apagados hasta que los actives |
+| <img src="docs/iconos/combo.png" width="44" alt=""> | **Botones combo** | Hasta 4: a la vez, en secuencia o grabados jugando, y también con gestos. Apagados hasta que los actives |
+| <img src="docs/iconos/ajustes.png" width="44" alt=""> | **Menú en partida** | Cambia ajustes sin desconectarte |
+| <img src="docs/iconos/jugadores.png" width="44" alt=""> | **Pausa automática** | Si te llaman o se corta la señal, pulsa Start |
+| <img src="docs/iconos/modo_a.png" width="44" alt=""> | **Tu nombre y tu color** | Jugador 1 azul, jugador 2 rojo |
+| <img src="docs/iconos/vibracion.png" width="44" alt=""> | **Agitar** | Sacude el celular para mantener un botón |
 | <img src="docs/iconos/vibracion.png" width="44" alt=""> | **Vibración a tu gusto** | Apagada, baja, media o alta |
 | <img src="docs/iconos/mouse.png" width="44" alt=""> | **Mouse y teclado** | Para manejar la PC desde el sofá |
 | <img src="docs/iconos/ajustes.png" width="44" alt=""> | **3 temas** | Ondas, Cristal y Plata |
@@ -63,7 +67,7 @@ Instala `G-AME.apk` (hay que permitir apps de origen desconocido).
 3. Elige Xbox, PlayStation o Mouse y teclado, y toca **Conectar a (nombre de tu PC)**.
 4. La primera vez, pulsa **Permitir** en la PC.
 
-En **Ajustes** cambias el stick, la vibración y los combos.
+En **Ajustes** cambias tu nombre, el stick, la vibración, la pausa automática, agitar, los combos y los gestos. Durante la partida se abre con **MENÚ**.
 
 > **Seguridad:** un celular permitido puede usar el mouse y el teclado de la PC y la conexión no va cifrada. Úsalo solo en tu red de casa y cierra el receptor cuando no juegues.
 >

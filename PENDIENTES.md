@@ -36,22 +36,31 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
-## Elegidas para la próxima versión
-Axel avisa con "listo" cuando se empiece; hasta entonces solo se anotan ideas.
-- [ ] **Control desde el navegador:** el invitado escanea un QR y juega sin instalar nada (también iPhone; Safari no permite vibrar).
-- [ ] **Gestos para ataques:** deslizar o hacer un círculo lanza un combo.
-- [ ] **Vibración con el sonido** de la PC, para juegos sin vibración.
-- [ ] **Agitar para cargar:** sacudir mantiene un botón.
-- [ ] **Color por jugador:** el 1 azul y el 2 rojo.
-- [ ] **Modo cable USB** para la menor demora.
-- [ ] **Stick dentro de los combos** (hoy solo usan la cruceta).
-- [ ] **QR en el receptor** para descargar la app.
-- [ ] **Probador de botones** en el receptor.
-- [ ] **Arranque y sonidos estilo PS2** (propios, sin copiar los originales).
-- [ ] **Grabar combos jugando**, con sus tiempos.
-- [ ] **Fondo con foto propia** como tema.
-- [ ] **Conexión cifrada** entre app y receptor (cambia la versión del protocolo).
+## Implementadas en la 0.6
+Listas en el código; la parte de la PC se probó con celulares simulados. Falta que Axel las pruebe en su celular.
+- [x] **Pausa automática** si un celular se desconecta o entra una llamada.
+- [x] **Ajustes sin desconectarte** (menú en partida).
+- [x] **Nombre de jugador.**
+- [x] **Color por jugador:** el 1 azul y el 2 rojo.
+- [x] **Stick dentro de los combos.**
+- [x] **Grabar combos jugando**, con sus tiempos.
+- [x] **Gestos para ataques.**
+- [x] **Agitar para cargar.**
+- [x] **Probador de botones** en el receptor.
 
+## Para la 0.7: conectar
+- [ ] **Receptor que se actualiza solo.**
+- [ ] **QR en el receptor** para descargar la app.
+- [ ] **Control desde el navegador:** el invitado escanea un QR y juega sin instalar nada (también iPhone; Safari no permite vibrar).
+- [ ] **Modo cable USB** para la menor demora.
+- [ ] **Conexión cifrada** entre app y receptor (cambia la versión del protocolo).
+- [ ] **Instalador** e **indicador de señal** (ver abajo).
+
+## Para la 0.8: estilo
+- [ ] **Arranque y sonidos estilo PS2** (propios, sin copiar los originales).
+- [ ] **Fondo con foto propia** como tema.
+- [ ] **Vibración con el sonido** de la PC, para juegos sin vibración.
+- [ ] **Modo ahorro** (ver abajo).
 ## Mejoras de uso elegidas
 - [ ] **Instalador:** un solo archivo para el receptor y lo que necesita (.NET 10 y ViGEmBus).
 - [ ] **Indicador de señal:** mostrar la demora para saber si el problema es el Wi-Fi.
@@ -76,6 +85,16 @@ No están descartadas; no empezarlas hasta que Axel las pida.
 - [ ] **Atajos de PC** para abrir juegos o programas.
 - [ ] **Control para presentaciones:** pasar diapositivas.
 - [ ] **4 jugadores.**
+
+## Propuestas sin decidir
+Ofrecidas a Axel; no las ha elegido.
+- [ ] Ayuda "¿Por qué no conecta?".
+- [ ] Salir manteniendo presionado MENÚ.
+- [ ] Jugar sin interrupciones (notificaciones).
+- [ ] Intercambiar jugador 1 y 2.
+- [ ] Guardar y cargar partida, captura y clip, marcador de torneo.
+- [ ] Batería del celular en el receptor.
+- [ ] Página web del proyecto en GitHub Pages.
 
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
