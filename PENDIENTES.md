@@ -37,6 +37,13 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
 ## Elegidas para la próxima versión
+Axel avisa con "listo" cuando se empiece; hasta entonces solo se anotan ideas.
+- [ ] **Control desde el navegador:** el invitado escanea un QR y juega sin instalar nada (también iPhone; Safari no permite vibrar).
+- [ ] **Gestos para ataques:** deslizar o hacer un círculo lanza un combo.
+- [ ] **Vibración con el sonido** de la PC, para juegos sin vibración.
+- [ ] **Agitar para cargar:** sacudir mantiene un botón.
+- [ ] **Color por jugador:** el 1 azul y el 2 rojo.
+- [ ] **Modo cable USB** para la menor demora.
 - [ ] **Stick dentro de los combos** (hoy solo usan la cruceta).
 - [ ] **QR en el receptor** para descargar la app.
 - [ ] **Probador de botones** en el receptor.
@@ -52,6 +59,10 @@ Listas en el código; falta que Axel las pruebe en su celular.
 
 ## Guardadas (no por ahora)
 No están descartadas; no empezarlas hasta que Axel las pida.
+- [ ] **Biblioteca de juegos** con carátulas en el celular.
+- [ ] **Ver el juego en el celular.**
+- [ ] **Gritar el ataque** por el micrófono.
+- [ ] **Botones de volumen como gatillos.**
 - [ ] **Modo retro** (NES, SNES, Sega).
 - [ ] **Modo zurdo.**
 - [ ] **Gua de primera vez.**
