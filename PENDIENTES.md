@@ -1,0 +1,44 @@
+# Pendientes
+
+Lista viva: al terminar algo se marca, y las ideas nuevas se anotan aquí.
+
+## Bluetooth (aplazado)
+
+### Con el receptor (primero)
+- [ ] Conexión por Bluetooth (RFCOMM) entre la app y el receptor, sin depender del Wi-Fi.
+- [ ] Que siga siendo un control de Xbox o PlayStation, con mouse y teclado.
+- [ ] Emparejar una sola vez; después, el mismo botón de conectar.
+- [ ] Delimitar los mensajes: RFCOMM es un flujo continuo, no paquetes sueltos como UDP.
+- [ ] Medir la demora frente a Wi-Fi.
+- [ ] Probar 2 celulares a la vez.
+
+La PC de desarrollo ya tiene adaptador Bluetooth.
+
+### Directo, sin instalar nada (para TV y cualquier PC)
+- [ ] Usar `BluetoothHidDevice` (Android 9 o más nuevo) para que el celular sea un mando.
+- [ ] Comprobar antes que el celular admite ese perfil (sin verificar).
+- [ ] Se reconoce como mando genérico, no como Xbox: algunos juegos piden asignar botones.
+- [ ] En TV Samsung o LG no hay confirmación de que funcione; probar en la TV concreta.
+
+## Pulido del control
+- [ ] Mover y agrandar botones, y guardar la distribución.
+- [ ] Gatillos graduales (hoy son de todo o nada).
+- [ ] Ajuste de sensibilidad y zona muerta de los sticks.
+- [ ] Mejorar el diseño visual de Xbox, PlayStation y mouse.
+- [ ] Cambiar entre control y mouse sin volver al inicio.
+
+## Ideas para más adelante
+- [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
+- [ ] Giroscopio para apuntar.
+
+## Por comprobar en un celular real
+- [x] Modo PlayStation (probado, sin problemas).
+- [ ] Teclado: escribir, borrar, Enter, tildes y ñ.
+- [ ] Reconexión al volver a la app o al cambiar la IP de la PC.
+- [ ] Dos celulares reales a la vez (solo se probó con simulados).
+- [ ] Vibración enviada por un juego.
+
+## Al cerrar el proyecto
+- [ ] Publicar la versión final en Releases.
+- [ ] Dejar el receptor instalado en una carpeta fija de la PC.
+- [ ] Borrar las herramientas de compilación (ver `CLAUDE.md`).

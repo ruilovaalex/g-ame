@@ -37,6 +37,4 @@ dotnet publish receptor\Receptor.csproj -c Release -r win-x64 --self-contained f
 - **Pruebas:** `pruebas\` simula celulares contra el receptor. Cierra antes el receptor abierto; mueven el puntero un momento.
 
 ## Pendiente
-- Bluetooth.
-- Mover y agrandar botones, gatillos graduales y sensibilidad de los sticks.
-- Más adelante: usarlo en TV y en PC sin instalar nada.
+Bluetooth y mejoras: ver [PENDIENTES.md](PENDIENTES.md). Contexto del proyecto para asistentes: [CLAUDE.md](CLAUDE.md).
