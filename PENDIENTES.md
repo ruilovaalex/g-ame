@@ -96,6 +96,10 @@ Ofrecidas a Axel; no las ha elegido.
 - [ ] Batería del celular en el receptor.
 - [ ] Página web del proyecto en GitHub Pages.
 
+## Elegidas de mouse y juego (versión por decidir)
+- [ ] **Dictar por voz** en vez de escribir.
+- [ ] **Modo vertical** para usar el mouse y teclado con una mano.
+- [ ] **Modo disparos:** stick izquierdo como WASD y derecho como mouse, para juegos sin soporte de control.
 ## Ideas de mouse, teclado y extras (sin decidir)
 Los números son los que se le dieron a Axel para elegir.
 - [ ] 1. Velocidad del puntero ajustable.
@@ -104,16 +108,23 @@ Los números son los que se le dieron a Axel para elegir.
 - [ ] 4. Gestos de tres dedos: cambiar de ventana y ver el escritorio.
 - [ ] 5. Puntero por movimiento: apuntar moviendo el celular.
 - [ ] 6. Botones de copiar, pegar, deshacer y cambiar de ventana.
-- [ ] 7. Modo vertical, para usar con una mano.
 - [ ] 8. Modo película: pausa, adelantar, volumen y pantalla completa (se une con "Control multimedia").
 - [ ] 9. Mandar un enlace o texto del celular a la PC con "Compartir".
-- [ ] 10. Dictar por voz.
 - [ ] 11. Apagar o suspender la PC, con confirmación.
 - [ ] 12. Encender la PC desde el celular (depende de que la PC lo permita).
-- [ ] 13. Modo disparos: stick izquierdo como WASD y derecho como mouse.
 - [ ] 14. Compartir combos y ajustes con un amigo por QR.
 - [ ] 15. Acceso directo en el celular que conecte y abra el control de una vez.
 - [ ] 16. Tiempo jugado por cada jugador.
+- [ ] 17. Control arcade para juegos de pelea: palanca y 8 botones grandes.
+- [ ] 18. Rueda de ataques: mantener un botón y deslizar para elegir entre varios combos.
+- [ ] 19. Botón "cambio": mientras se mantiene, los demás botones hacen otra cosa.
+- [ ] 20. Invitado solo control: ese celular no puede usar mouse ni teclado.
+- [ ] 21. Fila de espera: un tercer celular entra cuando alguien cede su turno.
+- [ ] 22. El receptor reconoce el juego abierto y carga su perfil (se une con "Perfiles por juego").
+- [ ] 23. Elegir tu propio color para el control.
+- [ ] 24. Modo baile o ritmo: cuatro flechas grandes.
+- [ ] 25. Modo concurso: los celulares como pulsadores para ver quién responde primero.
+- [ ] 26. Aviso para descansar después de un rato jugando.
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
 - [ ] Giroscopio para apuntar.
