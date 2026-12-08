@@ -124,11 +124,20 @@ Los números son los que se le dieron a Axel para elegir.
 - [ ] 19. Botón "cambio": mientras se mantiene, los demás botones hacen otra cosa.
 - [ ] 20. Invitado solo control: ese celular no puede usar mouse ni teclado.
 - [ ] 21. Fila de espera: un tercer celular entra cuando alguien cede su turno.
-- [ ] 22. El receptor reconoce el juego abierto y carga su perfil (se une con "Perfiles por juego").
-- [ ] 23. Elegir tu propio color para el control.
-- [ ] 24. Modo baile o ritmo: cuatro flechas grandes.
-- [ ] 25. Modo concurso: los celulares como pulsadores para ver quién responde primero.
+- [ ] 22. Modo concurso: los celulares como pulsadores para ver quién responde primero.
+- [ ] 23. El receptor reconoce el juego abierto y carga su perfil (se une con "Perfiles por juego").
+- [ ] 24. Elegir tu propio color para el control.
+- [ ] 25. Modo baile o ritmo: cuatro flechas grandes.
 - [ ] 26. Aviso para descansar después de un rato jugando.
+- [ ] 27. Cambiar de control desde MENÚ, sin desconectarse.
+- [ ] 28. Crear tu propio control: elegir botones y posiciones, y guardarlo en la lista.
+- [ ] 29. Arcade con símbolos de PlayStation.
+- [ ] 30. Arcade de 6 botones y tamaño de botones ajustable.
+- [ ] 31. Sonido de botón de maquinita al presionar.
+- [ ] 32. Colores de gabinete retro para el arcade.
+- [ ] 33. Historial en pantalla de los últimos botones, para practicar.
+- [ ] 34. Entrenador de combos: muestra el combo y dice si salió.
+- [ ] 35. Control simple para quien no sabe jugar: palanca y 2 botones.
 ## Ideas para más adelante
 - [ ] Que los botones del control pulsen teclas, para juegos que solo aceptan teclado.
 - [ ] Giroscopio para apuntar.
