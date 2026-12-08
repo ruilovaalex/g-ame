@@ -17,14 +17,14 @@ static class Program
         using var once = new Mutex(true, "ControlMovilReceptor", out bool first);
         if (!first)
         {
-            MessageBox.Show("El receptor ya está abierto. Búscalo junto al reloj.", "Control Móvil");
+            MessageBox.Show("El receptor ya está abierto. Búscalo junto al reloj.", "G-AME");
             return;
         }
 
         using var server = new Server(args.Contains("--local"));
         if (server.Error != null)
         {
-            MessageBox.Show(server.Error, "Control Móvil");
+            MessageBox.Show(server.Error, "G-AME");
             return;
         }
         server.Start();

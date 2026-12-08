@@ -1,11 +1,11 @@
 package com.axel.controlmovil;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -19,7 +19,7 @@ final class PadView extends View {
     // Bits de botones: el mismo orden que usa el receptor.
     private static final int A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, BACK = 6, START = 7,
             L3 = 8, R3 = 9, UP = 10, DOWN = 11, LEFT = 12, RIGHT = 13, GUIDE = 14;
-    private static final int LT = 20, RT = 21, MENU = 22;
+    private static final int LT = 20, RT = 21, MENU = 22, COMBO = 24;
     private static final int OWNER_BUTTONS = 0, OWNER_LSTICK = 1, OWNER_RSTICK = 2, OWNER_DPAD = 3;
 
     private static final class Button {
@@ -48,14 +48,28 @@ final class PadView extends View {
     private final float[] leftStick = new float[3], rightStick = new float[3], dpad = new float[3];
     private float leftX, leftY, rightX, rightY, unit;
     private int pressed;
+    private final SharedPreferences prefs;
+    private final Haptics haptics;
+    private final boolean floating;
+    private final float[] leftHome = new float[2], rightHome = new float[2];
+    private final List<List<Integer>> combos = new ArrayList<>();
+    private int sequence, step;
+    private List<Integer> playing;
     private String status = "Conectando…";
 
-    PadView(Context context, Link link, boolean ps, Theme theme, Runnable onMenu) {
+    PadView(Context context, Link link, boolean ps, Theme theme, SharedPreferences prefs, Haptics haptics,
+            Runnable onMenu) {
         super(context);
         this.link = link;
         this.ps = ps;
         this.theme = theme;
         this.onMenu = onMenu;
+        this.prefs = prefs;
+        this.haptics = haptics;
+        this.floating = Options.floating(prefs);
+        for (int i = 0; i < Options.COMBOS; i++) {
+            combos.add(Options.combosOn(prefs) ? Options.combo(prefs, i) : new ArrayList<Integer>());
+        }
     }
 
     void setStatus(String text) {
@@ -111,6 +125,16 @@ final class PadView extends View {
         add(START, cx + 2.4f * u, top + 3.8f * u, u, 0.55f * u, false, ps ? "OPTIONS" : "START", white);
         add(L3, 5.6f * u, top + 5.2f * u, 0.6f * u, 0.6f * u, true, "L3", white);
         add(R3, w - 5.6f * u, top + 5.2f * u, 0.6f * u, 0.6f * u, true, "R3", white);
+        // Botones combo en el hueco del centro; solo los que tienen algo.
+        for (int i = 0; i < Options.COMBOS; i++) {
+            if (combos.get(i).isEmpty()) continue;
+            add(COMBO + i, cx + (i % 2 == 0 ? -0.95f : 0.95f) * u, top + (i < 2 ? 6f : 7.8f) * u,
+                    0.72f * u, 0.72f * u, true, "C" + (i + 1), theme.accent);
+        }
+        leftHome[0] = leftStick[0];
+        leftHome[1] = leftStick[1];
+        rightHome[0] = rightStick[0];
+        rightHome[1] = rightStick[1];
         add(MENU, cx, top + 0.8f * u, 1.1f * u, 0.5f * u, false, "MENÚ", white);
     }
 
@@ -192,6 +216,18 @@ final class PadView extends View {
             int owner = near(leftStick, x, y) ? OWNER_LSTICK
                     : near(rightStick, x, y) ? OWNER_RSTICK
                     : near(dpad, x, y) ? OWNER_DPAD : OWNER_BUTTONS;
+            if (floating && owner != OWNER_DPAD && !onButton(x, y) && y > getHeight() * 0.34f) {
+                // El stick se centra donde cae el dedo, si ese lado no lo está usando otro.
+                if (x < getWidth() * 0.4f && !owners.containsValue(OWNER_LSTICK)) {
+                    owner = OWNER_LSTICK;
+                    leftStick[0] = x;
+                    leftStick[1] = y;
+                } else if (x > getWidth() * 0.6f && !owners.containsValue(OWNER_RSTICK)) {
+                    owner = OWNER_RSTICK;
+                    rightStick[0] = x;
+                    rightStick[1] = y;
+                }
+            }
             owners.put(e.getPointerId(index), owner);
         }
         if (action == MotionEvent.ACTION_CANCEL) {
@@ -247,25 +283,83 @@ final class PadView extends View {
             }
         }
 
-        if ((now & ~pressed) != 0) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        int fresh = now & ~pressed;
+        if (fresh != 0) haptics.tap();
         pressed = now;
+        for (int i = 0; i < Options.COMBOS; i++) {
+            if ((fresh & (1 << (COMBO + i))) != 0 && Options.inOrder(prefs, i) && playing == null) {
+                playing = combos.get(i);
+                step = 0;
+                playStep.run();
+            }
+        }
+        // Un stick libre vuelve a su sitio.
+        if (!owners.containsValue(OWNER_LSTICK)) {
+            leftStick[0] = leftHome[0];
+            leftStick[1] = leftHome[1];
+        }
+        if (!owners.containsValue(OWNER_RSTICK)) {
+            rightStick[0] = rightHome[0];
+            rightStick[1] = rightHome[1];
+        }
         publish();
         invalidate();
         return true;
     }
 
+    private boolean onButton(float x, float y) {
+        float slack = unit * 0.15f;
+        for (Button b : buttons) {
+            if (x >= b.box.left - slack && x <= b.box.right + slack
+                    && y >= b.box.top - slack && y <= b.box.bottom + slack) return true;
+        }
+        return false;
+    }
+
+    /** Combo "uno tras otro": cada botón se aprieta 70 ms y se suelta 50 ms. */
+    private final Runnable playStep = new Runnable() {
+        @Override
+        public void run() {
+            if (playing == null) return;
+            if (step >= playing.size() * 2) {
+                playing = null;
+                sequence = 0;
+            } else {
+                sequence = step % 2 == 0 ? 1 << playing.get(step / 2) : 0;
+                postDelayed(this, step % 2 == 0 ? 70 : 50);
+                step++;
+            }
+            publish();
+            invalidate();
+        }
+    };
+
     void release() {
+        removeCallbacks(playStep);
+        playing = null;
+        sequence = 0;
         owners.clear();
         pressed = 0;
         leftX = leftY = rightX = rightY = 0;
+        leftStick[0] = leftHome[0];
+        leftStick[1] = leftHome[1];
+        rightStick[0] = rightHome[0];
+        rightStick[1] = rightHome[1];
         publish();
         invalidate();
     }
 
     private void publish() {
-        link.buttons = pressed & 0x7fff;
-        link.lt = (pressed & (1 << LT)) != 0 ? 255 : 0;
-        link.rt = (pressed & (1 << RT)) != 0 ? 255 : 0;
+        int all = pressed | sequence;
+        // Los combos "a la vez" aprietan sus botones mientras se mantienen tocados.
+        for (int i = 0; i < Options.COMBOS; i++) {
+            if ((pressed & (1 << (COMBO + i))) != 0 && !Options.inOrder(prefs, i)) {
+                for (int id : combos.get(i)) all |= 1 << id;
+            }
+        }
+        link.buttons = all & 0x7fff;
+        link.lt = (all & (1 << LT)) != 0 ? 255 : 0;
+        link.rt = (all & (1 << RT)) != 0 ? 255 : 0;
         link.lx = Math.round(leftX * 32767);
         link.ly = Math.round(leftY * 32767);
         link.rx = Math.round(rightX * 32767);

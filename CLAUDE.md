@@ -3,7 +3,9 @@
 Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 
 ## Qué es
-Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.3**.
+El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
+
+Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.4**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.
@@ -12,6 +14,9 @@ Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclad
 - Commits y pull requests **sin** líneas `Co-Authored-By` ni atribución a Claude.
 - Pedir permiso antes de descargar o instalar algo (nombre, origen y peso) y decir si se puede desinstalar.
 - El Bluetooth está aplazado: no empezarlo hasta que lo pida.
+
+## Versiones
+Cada versión: subir `versionCode`, `versionName` y `<Version>` del receptor, anotar en `CHANGELOG.md`, marcar en `PENDIENTES.md`, etiqueta `vX.Y` y Release con `G-AME.apk` y `G-AME-Receptor.zip`.
 
 ## Estructura
 | Ruta | Contenido |
@@ -22,6 +27,8 @@ Un celular Android como control de Xbox 360 o DualShock 4, o como mouse y teclad
 | `app/src/.../PadView.java` | Dibujo del control y toques |
 | `app/src/.../HomeScreen.java`, `Theme.java` | Inicio y temas |
 | `receptor/` | WinForms en .NET 10. `Server.cs` (red y permisos), `Player.cs` (control virtual), `Desktop.cs` (SendInput), `MainForm.cs` (ventana) |
+| `app/src/.../SettingsScreen.java`, `Options.java`, `Haptics.java` | Ajustes: combos, stick flotante y vibración |
+| `docs/` | Imgenes de la portada y su generador (repite las medidas de `PadView`) |
 | `pruebas/` | Celulares simulados contra el receptor |
 | `compilar-apk.ps1` | aapt2, javac, d8, zipalign y apksigner |
 
@@ -57,11 +64,11 @@ dotnet publish receptor\Receptor.csproj -c Release -r win-x64 --self-contained f
 ```
 
 ```powershell
-.\pruebas\prueba.ps1 -Exe (Resolve-Path .\entrega\receptor\ReceptorControl.exe).Path
+.\pruebas\prueba.ps1 -Exe (Resolve-Path .\entrega\receptor\G-AME-Receptor.exe).Path
 ```
 
 - Cerrar el receptor antes de compilarlo o probarlo.
-- `ReceptorControl.exe --captura salida.png` dibuja los 3 temas en una imagen.
+- `G-AME-Receptor.exe --captura salida.png` dibuja los 3 temas en una imagen.
 - La pantalla de la app no se puede probar desde la PC: la prueba Axel en su celular.
 - Subir `versionCode` y `versionName` en `AndroidManifest.xml` en cada versión.
 
@@ -73,6 +80,7 @@ dotnet publish receptor\Receptor.csproj -c Release -r win-x64 --self-contained f
 - ViGEmBus 1.22.0 instalado (proyecto retirado). Se necesita para jugar.
 
 ## Cosas que ya dieron problemas
+- La prueba del botón Permitir falla si otra ventana tapa el receptor (WinForms ignora el clic); el script la pone al frente.
 - Windows PowerShell 5.1 lee mal las tildes en `.ps1` sin BOM: escribir los scripts sin tildes.
 - Un servicio `ViGEmBus` puede existir sin el driver activo: comprobar que está en ejecución.
 - La prueba de teclado automática no logra el foco de la ventana: el teclado sigue sin verificar.

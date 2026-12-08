@@ -1,12 +1,8 @@
 package com.axel.controlmovil;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.view.View;
 import android.view.WindowManager;
 
@@ -18,9 +14,9 @@ public class MainActivity extends Activity {
     private PadView pad;
     private DeskLink deskLink;
     private DeskScreen desk;
-    private Vibrator vibrator;
-    private boolean rumbling, resume, searching;
-    private long rumbleStart, lastSearch;
+    private Haptics haptics;
+    private boolean resume, searching, inSettings;
+    private long lastSearch;
     private String pcName = "", pcIp = "";
 
     @Override
@@ -30,13 +26,21 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("control", MODE_PRIVATE);
         // Identifica a este celular ante la PC: con esto lo recuerda como permitido.
         if (!prefs.contains("id")) prefs.edit().putInt("id", new SecureRandom().nextInt()).apply();
-        vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        haptics = new Haptics(this);
+        haptics.level = Options.vibration(prefs);
         showHome();
     }
 
     private void showHome() {
         disconnect();
-        setContentView(new HomeScreen(this, prefs, this::connect, this::showHome));
+        inSettings = false;
+        setContentView(new HomeScreen(this, prefs, this::connect, this::showHome, this::showSettings));
+        immersive();
+    }
+
+    private void showSettings() {
+        inSettings = true;
+        setContentView(new SettingsScreen(this, prefs, haptics, this::showHome));
         immersive();
     }
 
@@ -61,7 +65,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void onRumble(int strength) {
-            runOnUiThread(() -> rumble(strength));
+            runOnUiThread(() -> haptics.rumble(strength > 0 && link != null));
         }
 
         @Override
@@ -72,14 +76,14 @@ public class MainActivity extends Activity {
 
     private void showPad(boolean ps) {
         link = new Link(pcIp, prefs.getInt("id", 0), ps, listener);
-        pad = new PadView(this, link, ps, Theme.ALL[prefs.getInt("theme", 0)], this::showHome);
+        pad = new PadView(this, link, ps, Theme.ALL[prefs.getInt("theme", 0)], prefs, haptics, this::showHome);
         setContentView(pad);
         immersive();
     }
 
     private void showDesk() {
         deskLink = new DeskLink(pcIp, prefs.getInt("id", 0), listener);
-        desk = new DeskScreen(this, deskLink, Theme.ALL[prefs.getInt("theme", 0)], this::showHome);
+        desk = new DeskScreen(this, deskLink, Theme.ALL[prefs.getInt("theme", 0)], haptics, this::showHome);
         setContentView(desk);
         immersive();
     }
@@ -103,28 +107,12 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** Vibración que pide el juego. */
-    private void rumble(int strength) {
-        if (strength > 0 && link != null) {
-            long now = System.currentTimeMillis();
-            if (!rumbling || now - rumbleStart > 800) {
-                if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(1000, VibrationEffect.DEFAULT_AMPLITUDE));
-                else vibrator.vibrate(1000);
-                rumbling = true;
-                rumbleStart = now;
-            }
-        } else if (rumbling) {
-            vibrator.cancel();
-            rumbling = false;
-        }
-    }
-
     private void disconnect() {
         if (pad != null) pad.release();
         if (link != null) link.stop();
         link = null;
         pad = null;
-        rumble(0);
+        if (haptics != null) haptics.rumble(false);
         if (deskLink != null) deskLink.stop();
         deskLink = null;
         desk = null;
@@ -165,7 +153,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (pad != null || desk != null) showHome();
+        if (pad != null || desk != null || inSettings) showHome();
         else super.onBackPressed();
     }
 }

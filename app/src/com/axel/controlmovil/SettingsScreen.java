@@ -1,0 +1,166 @@
+package com.axel.controlmovil;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.List;
+
+/** Menú de ajustes: stick flotante, vibración y botones combo. */
+final class SettingsScreen extends ScrollView {
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final SharedPreferences prefs;
+    private final Theme theme;
+    private final Haptics haptics;
+    private final Runnable onBack;
+    private final float density;
+    private final LinearLayout box;
+
+    SettingsScreen(Context context, SharedPreferences prefs, Haptics haptics, Runnable onBack) {
+        super(context);
+        this.prefs = prefs;
+        this.haptics = haptics;
+        this.onBack = onBack;
+        theme = Theme.ALL[prefs.getInt("theme", 0)];
+        density = getResources().getDisplayMetrics().density;
+        setWillNotDraw(false);
+        box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(28), dp(16), dp(28), dp(28));
+        addView(box);
+        build();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        canvas.save();
+        canvas.translate(0, getScrollY());
+        theme.backdrop(canvas, paint, getWidth(), getHeight(), 3);
+        canvas.restore();
+    }
+
+    private void build() {
+        box.removeAllViews();
+        Button back = pill("◀  Volver", false);
+        back.setOnClickListener(v -> onBack.run());
+        box.addView(back, new LinearLayout.LayoutParams(dp(140), dp(40)));
+        box.addView(label("AJUSTES", 24, theme.text, true));
+
+        section("Stick flotante", "El stick aparece donde pones el dedo.");
+        boolean floating = Options.floating(prefs);
+        LinearLayout row = row();
+        chip(row, "Activado", floating, () -> prefs.edit().putBoolean("floating", true).apply());
+        chip(row, "Fijo", !floating, () -> prefs.edit().putBoolean("floating", false).apply());
+
+        section("Vibración", "Al tocar los botones y cuando lo pide el juego.");
+        row = row();
+        String[] levels = {"Apagada", "Baja", "Media", "Alta"};
+        for (int i = 0; i < levels.length; i++) {
+            int level = i;
+            chip(row, levels[i], Options.vibration(prefs) == i, () -> {
+                prefs.edit().putInt("vibration", level).apply();
+                haptics.level = level;
+                haptics.tap();
+            });
+        }
+
+        section("Botones combo", "Un toque pulsa varios botones. Algunos juegos en línea los prohíben.");
+        boolean on = Options.combosOn(prefs);
+        row = row();
+        chip(row, "Apagados", !on, () -> prefs.edit().putBoolean("combos", false).apply());
+        chip(row, "Activados", on, () -> prefs.edit().putBoolean("combos", true).apply());
+        if (!on) return;
+        for (int i = 0; i < Options.COMBOS; i++) comboEditor(i);
+    }
+
+    private void comboEditor(int index) {
+        boolean ps = prefs.getInt("mode", HomeScreen.XBOX) == HomeScreen.PLAYSTATION;
+        List<Integer> combo = Options.combo(prefs, index);
+        boolean order = Options.inOrder(prefs, index);
+        StringBuilder text = new StringBuilder();
+        for (int id : combo) {
+            if (text.length() > 0) text.append(order ? "  →  " : "  +  ");
+            text.append(Options.label(id, ps));
+        }
+        section("Combo " + (index + 1), text.length() > 0 ? text.toString() : "Vacío: toca los botones que quieras, en orden.");
+
+        LinearLayout keys = row();
+        for (int id : Options.IDS) {
+            chip(keys, Options.label(id, ps), false, () -> {
+                List<Integer> list = Options.combo(prefs, index);
+                if (list.size() < 8) list.add(id);
+                Options.saveCombo(prefs, index, list);
+            });
+        }
+        LinearLayout row = row();
+        chip(row, "A la vez", !order, () -> prefs.edit().putBoolean("order" + index, false).apply());
+        chip(row, "Uno tras otro", order, () -> prefs.edit().putBoolean("order" + index, true).apply());
+        chip(row, "Vaciar", false, () -> Options.saveCombo(prefs, index, new java.util.ArrayList<>()));
+    }
+
+    private int dp(float v) {
+        return Math.round(v * density);
+    }
+
+    private void section(String title, String help) {
+        TextView t = label(title, 17, theme.text, true);
+        t.setPadding(0, dp(16), 0, 0);
+        box.addView(t);
+        box.addView(label(help, 13, theme.soft, false));
+    }
+
+    private TextView label(String text, int size, int color, boolean bold) {
+        TextView t = new TextView(getContext());
+        t.setText(text);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    private LinearLayout row() {
+        LinearLayout row = new LinearLayout(getContext());
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = dp(6);
+        box.addView(row, p);
+        return row;
+    }
+
+    private void chip(LinearLayout row, String text, boolean strong, Runnable action) {
+        Button b = pill(text, strong);
+        b.setOnClickListener((View v) -> {
+            action.run();
+            int y = getScrollY();
+            build();
+            post(() -> scrollTo(0, y));
+        });
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(40), 1);
+        p.rightMargin = dp(6);
+        row.addView(b, p);
+    }
+
+    private Button pill(String text, boolean strong) {
+        Button b = new Button(getContext());
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(strong ? theme.onAccent() : theme.text);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setBackground(theme.pill(strong, density));
+        b.setStateListAnimator(null);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setPadding(0, 0, 0, 0);
+        b.setGravity(Gravity.CENTER);
+        return b;
+    }
+}

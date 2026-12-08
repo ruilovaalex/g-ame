@@ -11,6 +11,7 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
 }
 '@
 [void][Win]::SetProcessDPIAware()
@@ -39,6 +40,9 @@ try {
     $g = [Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc(); [void][Win]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc)
     $bmp.Save($Shot); $g.Dispose(); $bmp.Dispose()
   }
+  # El clic simulado solo cuenta si la ventana no esta tapada: se pone encima de todo.
+  [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x43)
+  Start-Sleep -Milliseconds 500
   [void](Ask 2)
   $point = [IntPtr](([int](177 * $scale) -shl 16) -bor [int](132 * $scale))
   [void][Win]::PostMessage($h, 0x0201, [IntPtr]1, $point)

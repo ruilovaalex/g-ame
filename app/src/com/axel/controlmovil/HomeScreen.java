@@ -34,7 +34,8 @@ final class HomeScreen extends LinearLayout {
     private final TextView status;
     private boolean attached;
 
-    HomeScreen(Context context, SharedPreferences prefs, Connector connector, Runnable restyle) {
+    HomeScreen(Context context, SharedPreferences prefs, Connector connector, Runnable restyle,
+            Runnable settings) {
         super(context);
         this.prefs = prefs;
         this.connector = connector;
@@ -45,7 +46,7 @@ final class HomeScreen extends LinearLayout {
         setPadding(dp(28), dp(16), dp(28), dp(16));
 
         LinearLayout left = column();
-        left.addView(label("CONTROL MÓVIL", 28, theme.text, true));
+        left.addView(label("G-AME", 32, theme.text, true));
         status = label("Buscando tu PC…", 14, theme.soft, false);
         left.addView(status);
         found = column();
@@ -84,6 +85,9 @@ final class HomeScreen extends LinearLayout {
             themes.addView(b, p);
         }
         right.addView(themes);
+        Button gear = pill("Ajustes: stick, vibración y combos", false);
+        gear.setOnClickListener(v -> settings.run());
+        right.addView(gear, spaced(40));
         ScrollView options = new ScrollView(context);
         options.addView(right);
         addView(options, new LayoutParams(0, -1, 1));

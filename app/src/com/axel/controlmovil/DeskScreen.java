@@ -5,7 +5,6 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -23,6 +22,7 @@ final class DeskScreen extends LinearLayout {
 
     private final DeskLink link;
     private final Theme theme;
+    private final Haptics haptics;
     private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
     private final TextView pad;
     private float lastX, lastY, startX, startY, restX, restY, scrollRest;
@@ -30,10 +30,11 @@ final class DeskScreen extends LinearLayout {
     private int fingers;
     private boolean moved;
 
-    DeskScreen(Context context, DeskLink link, Theme theme, Runnable onMenu) {
+    DeskScreen(Context context, DeskLink link, Theme theme, Haptics haptics, Runnable onMenu) {
         super(context);
         this.link = link;
         this.theme = theme;
+        this.haptics = haptics;
         setOrientation(VERTICAL);
         setWillNotDraw(false);
 
@@ -124,7 +125,7 @@ final class DeskScreen extends LinearLayout {
     private Button key(String label, int code) {
         Button b = button(label);
         b.setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            haptics.tap();
             link.send(DeskLink.KEY, code, 0, 0);
         });
         return b;
@@ -246,7 +247,7 @@ final class DeskScreen extends LinearLayout {
             case MotionEvent.ACTION_UP:
                 if (!moved && e.getEventTime() - downAt < 300) {
                     int which = fingers >= 2 ? 1 : 0;
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    haptics.tap();
                     link.send(DeskLink.BUTTON, which, 1, 0);
                     link.send(DeskLink.BUTTON, which, 0, 0);
                 }

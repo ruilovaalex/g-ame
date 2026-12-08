@@ -39,7 +39,7 @@ sealed class MainForm : Form
     {
         this.server = server;
         this.state = state;
-        Text = "Control Móvil";
+        Text = "G-AME";
         DoubleBuffered = true;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -52,7 +52,7 @@ sealed class MainForm : Form
 
     public MainForm(Server server) : this(server, server.State)
     {
-        tray = new NotifyIcon { Icon = Icon, Text = "Control Móvil", Visible = true };
+        tray = new NotifyIcon { Icon = Icon, Text = "G-AME", Visible = true };
         var menu = new ContextMenuStrip();
         menu.Items.Add("Abrir", null, (_, _) => Restore());
         menu.Items.Add("Salir", null, (_, _) => Close());
@@ -78,7 +78,7 @@ sealed class MainForm : Form
             lastRequest = id;
             // Si la ventana está escondida, se muestra para poder dar permiso.
             if (!Visible || WindowState == FormWindowState.Minimized) Restore();
-            tray!.ShowBalloonTip(5000, "Control Móvil", $"{state.Pending.Name} quiere conectarse", ToolTipIcon.Info);
+            tray!.ShowBalloonTip(5000, "G-AME", $"{state.Pending.Name} quiere conectarse", ToolTipIcon.Info);
         }
         if (state.Pending == null) lastRequest = null;
         if (!Visible) return;
@@ -128,10 +128,11 @@ sealed class MainForm : Form
         hits.Clear();
         Backdrop(g, t);
 
-        Write(g, "CONTROL MÓVIL", 22, FontStyle.Bold, t.Text, 28, 22);
+        Write(g, "G-AME", 22, FontStyle.Bold, t.Text, 28, 22);
         long now = Environment.TickCount64;
-        if (now - addressAt > 5000) { addressAt = now; address = string.Join("  ", Server.Addresses()); }
-        Write(g, $"{Environment.MachineName}  ·  {(address.Length > 0 ? address : "sin red")}", 9.5f, FontStyle.Regular, t.Soft, 30, 66);
+        if (server == null) address = "192.168.1.10";
+        else if (now - addressAt > 5000) { addressAt = now; address = string.Join("  ", Server.Addresses()); }
+        Write(g, $"{(server == null ? "MI-PC" : Environment.MachineName)}  ·  {(address.Length > 0 ? address : "sin red")}", 9.5f, FontStyle.Regular, t.Soft, 30, 66);
 
         float y = 92;
         if (state.Pending is { } request)

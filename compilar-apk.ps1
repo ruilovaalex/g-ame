@@ -5,7 +5,7 @@ $env:JAVA_HOME = "$base\jdk-17"
 $bt = "$base\Sdk\build-tools\35.0.0"
 $jar = "$base\Sdk\platforms\android-35\android.jar"
 $out = Join-Path $PSScriptRoot 'build'
-$final = Join-Path $PSScriptRoot 'entrega\ControlMovil.apk'
+$final = Join-Path $PSScriptRoot 'entrega\G-AME.apk'
 
 function Step($exe) { & $exe @args; if ($LASTEXITCODE -ne 0) { throw "Fallo: $exe" } }
 
