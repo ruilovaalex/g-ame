@@ -1,5 +1,12 @@
 # Versiones de G-AME
 
+## 0.11
+- **Conectar sin Wi-Fi:** la búsqueda ahora también prueba equipo por equipo en la misma red, así encuentra la PC por cable USB (compartir internet por USB) o por el punto de acceso del celular, y en redes que no dejan ver otros equipos.
+- **Pista cuando no la encuentra:** el celular explica qué probar según cómo esté conectado (Wi-Fi, cable o punto de acceso). No se añadió ningún botón.
+- **Escribir la IP a mano** más claro: dice dónde verla y avisa si está mal escrita.
+- **Receptor:** muestra la dirección de cada conexión de la PC (cable USB, Wi-Fi) para escribirla en el celular.
+- Hay que actualizar la app y el receptor.
+
 ## 0.10.1
 - **Aviso de que ya funciona:** el celular dice a qué programa llegan tus botones y avisa cuando el juego reconoce el control (cuando le manda vibración).
 - El receptor muestra lo mismo en la tarjeta de cada jugador.

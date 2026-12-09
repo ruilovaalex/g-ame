@@ -64,11 +64,21 @@ sealed class Server : IDisposable
             }
     }
 
+    /// <summary>Direcciones de esta PC para escribir en el celular, con el tipo de conexión.</summary>
     public static IEnumerable<string> Addresses() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Count > 0)
-        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-        .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
-        .Select(a => a.Address.ToString());
+        .SelectMany(n => n.GetIPProperties().UnicastAddresses
+            .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
+            .Select(a => $"{a.Address} · {Kind(n)}"));
+
+    static string Kind(NetworkInterface n)
+    {
+        string d = n.Description;
+        if (d.Contains("RNDIS", StringComparison.OrdinalIgnoreCase) || d.Contains("Remote NDIS", StringComparison.OrdinalIgnoreCase)
+            || d.Contains("USB", StringComparison.OrdinalIgnoreCase) || d.Contains("Android", StringComparison.OrdinalIgnoreCase))
+            return "cable USB";
+        return n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ? "Wi-Fi" : "cable";
+    }
 
     public void Start()
     {

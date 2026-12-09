@@ -38,6 +38,7 @@ final class HomeScreen extends LinearLayout {
     private final LinearLayout found;
     private final TextView status;
     private boolean attached;
+    private int emptyRounds; // busquedas seguidas sin encontrar la PC
     private final String connectedTo;
     private final Runnable disconnect, back;
 
@@ -185,9 +186,10 @@ final class HomeScreen extends LinearLayout {
     private void search() {
         new Thread(() -> {
             List<String[]> pcs = Link.discover();
+            String via = Link.via();
             post(() -> {
                 if (!attached) return;
-                show(pcs);
+                show(pcs, via);
                 postDelayed(this::search, pcs.isEmpty() ? 800 : 4000);
             });
         }).start();
@@ -208,9 +210,32 @@ final class HomeScreen extends LinearLayout {
         found.addView(leave, spaced(44));
     }
 
-    private void show(List<String[]> pcs) {
+    /** Pista cuando la búsqueda no encuentra nada, según cómo esté conectado el celular. */
+    private static String tip(String via) {
+        switch (via) {
+            case "cable":
+                return "Cable detectado. Abre el receptor en la PC y espera unos segundos.\n"
+                        + "Si no aparece, escribe la IP que muestra el receptor "
+                        + "o prueba el punto de acceso del celular.";
+            case "punto":
+                return "Punto de acceso activo. Conecta la PC al Wi-Fi de este celular y abre el receptor.";
+            case "wifi":
+                return "No la encuentro en este Wi-Fi (algunas redes no dejan ver otros equipos).\n"
+                        + "Prueba sin Wi-Fi: cable USB con «Compartir internet por USB», "
+                        + "o el punto de acceso del celular.";
+            default:
+                return "Sin red. Activa el Wi-Fi, o conecta el cable USB y activa «Compartir internet por USB».";
+        }
+    }
+
+    private void show(List<String[]> pcs, String via) {
         found.removeAllViews();
-        status.setText(pcs.isEmpty() ? "Buscando tu PC… Abre el receptor y usa el mismo Wi-Fi." : "Toca para jugar");
+        emptyRounds = pcs.isEmpty() ? emptyRounds + 1 : 0;
+        boolean lost = emptyRounds >= 3;
+        status.setTextSize(lost ? 12 : 14);
+        status.setText(pcs.isEmpty()
+                ? (lost ? tip(via) : "Buscando tu PC… Abre el receptor en la PC.")
+                : "Toca para jugar");
         for (String[] pc : pcs) {
             Button b = pill("Conectar a " + pc[0], true);
             b.setTextSize(18);
@@ -224,14 +249,17 @@ final class HomeScreen extends LinearLayout {
     private void askIp() {
         EditText ip = new EditText(getContext());
         ip.setInputType(InputType.TYPE_CLASS_PHONE);
-        ip.setHint("192.168.1.10");
+        ip.setHint("192.168.42.50");
         ip.setText(prefs.getString("ip", ""));
         new AlertDialog.Builder(getContext())
                 .setTitle("IP que muestra el receptor")
+                .setMessage("Aparece arriba en la ventana del receptor, junto al nombre de la PC.")
                 .setView(ip)
                 .setPositiveButton("Conectar", (d, w) -> {
                     String address = ip.getText().toString().trim();
                     if (address.matches("\\d{1,3}(\\.\\d{1,3}){3}")) connector.connect("", address);
+                    else android.widget.Toast.makeText(getContext(),
+                            "Escribe 4 números separados por puntos", android.widget.Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();

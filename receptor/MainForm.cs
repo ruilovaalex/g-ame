@@ -186,9 +186,10 @@ sealed class MainForm : Form
         g.DrawImage(Picture("launcher"), 24, 22, 62, 62);
         Write(g, "G-AME", 22, FontStyle.Bold, t.Text, 94, 22);
         long now = Environment.TickCount64;
-        if (server == null) address = "192.168.1.10";
-        else if (now - addressAt > 5000) { addressAt = now; address = string.Join("  ", Server.Addresses()); }
-        Write(g, $"{(server == null ? "MI-PC" : Environment.MachineName)}  ·  {(address.Length > 0 ? address : "sin red")}", 9.5f, FontStyle.Regular, t.Soft, 96, 66);
+        if (server == null) address = "192.168.42.50 · cable USB     172.21.0.78 · Wi-Fi";
+        else if (now - addressAt > 5000) { addressAt = now; address = string.Join("     ", Server.Addresses()); }
+        // Las direcciones sirven para escribirlas a mano en el celular cuando la busqueda no encuentra la PC.
+        Write(g, address.Length > 0 ? address : "sin red", 9.5f, FontStyle.Regular, t.Soft, 96, 66);
 
         Button(g, t, new RectangleF(W - 122, 30, 98, 26), sound ? "Sonido: sí" : "Sonido: no", false, ToggleSound);
 

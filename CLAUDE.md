@@ -5,7 +5,7 @@ Lee este archivo y `PENDIENTES.md` antes de tocar nada.
 ## Qué es
 El proyecto se llama **G-AME** (repositorio `ruilovaalex/g-ame`). El paquete Android sigue siendo `com.axel.controlmovil` para que las actualizaciones se instalen encima: no cambiarlo.
 
-Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.10.1**.
+Un celular Android como control de Xbox 360, DualShock 4 o arcade (se presenta como Xbox), o como mouse y teclado, para una PC con Windows. Hasta 2 jugadores, por Wi-Fi. Versión actual: **0.11**.
 
 ## Cómo trabajar con Axel (dueño del proyecto)
 - Habla en español, informal. Responder claro y sin tecnicismos innecesarios.
@@ -105,6 +105,8 @@ dotnet publish receptor\Receptor.csproj -c Release -r win-x64 --self-contained f
 - ViGEmBus 1.22.0 instalado (proyecto retirado). Se necesita para jugar.
 
 ## Cosas que ya dieron problemas
+- El Wi-Fi "ITS 3" (institución) no deja que los equipos se vean entre sí: la búsqueda no encuentra la PC. Alternativas: punto de acceso del celular o cable USB (compartir internet por USB).
+- Cable USB en la PC de Axel: el adaptador "Remote NDIS based Internet Sharing Device" aparece con error de inicio (código 10) en Windows 11 build 26100; se arregla eligiendo a mano el controlador en el Administrador de dispositivos.
 - La prueba del botón Permitir falla si otra ventana tapa el receptor (WinForms ignora el clic); el script la pone al frente.
 - Windows PowerShell 5.1 lee mal las tildes en `.ps1` sin BOM: escribir los scripts sin tildes.
 - Un servicio `ViGEmBus` puede existir sin el driver activo: comprobar que está en ejecución.

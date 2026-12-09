@@ -36,6 +36,12 @@ Listas en el código; falta que Axel las pruebe en su celular.
 - [x] **Stick flotante:** aparece donde se pone el dedo.
 - [x] **Intensidad de vibración:** subir, bajar o apagar.
 
+## Implementadas en la 0.11
+Falta probarlas en el celular. El cable USB no se pudo probar: en la PC de Axel el adaptador "Remote NDIS" da error de inicio (código 10).
+- [x] **Conectar sin Wi-Fi:** búsqueda equipo por equipo, pista según la conexión y IP a mano más clara.
+- [x] **Receptor muestra sus direcciones** (cable USB, Wi-Fi).
+- [ ] Arreglar el controlador RNDIS en Windows 11 (Administrador de dispositivos: actualizar controlador y elegir "Remote NDIS Compatible Device" o "USB RNDIS6 Adapter" de la lista de Microsoft), o usar el punto de acceso del celular.
+
 ## Implementadas en la 0.10.1
 - [x] Aviso de que el control ya funciona (falta probarlo en el celular y con un juego real).
 

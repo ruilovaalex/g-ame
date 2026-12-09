@@ -160,11 +160,12 @@ final class Link {
             socket.setSoTimeout(250);
             for (int attempt = 0; attempt < 3 && found.isEmpty(); attempt++) {
                 send(socket, ask, InetAddress.getByName("255.255.255.255"));
-                for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                    for (InterfaceAddress a : n.getInterfaceAddresses()) {
-                        if (a.getBroadcast() != null) send(socket, ask, a.getBroadcast());
-                    }
+                for (InterfaceAddress a : localNetworks().keySet()) {
+                    if (a.getBroadcast() != null) send(socket, ask, a.getBroadcast());
                 }
+                // Si el aviso general no basta (cable USB, punto de acceso, redes que lo bloquean),
+                // se pregunta equipo por equipo en la misma red.
+                if (attempt > 0) sweep(socket, ask);
                 long until = System.currentTimeMillis() + 600;
                 while (System.currentTimeMillis() < until) {
                     try {
@@ -182,6 +183,50 @@ final class Link {
         } catch (Exception ignored) {
         }
         return new ArrayList<>(found.values());
+    }
+
+    /** Redes locales de este celular (sin datos móviles): dirección y nombre de la conexión. */
+    private static Map<InterfaceAddress, String> localNetworks() {
+        Map<InterfaceAddress, String> list = new LinkedHashMap<>();
+        try {
+            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                String name = n.getName();
+                if (!n.isUp() || n.isLoopback() || name.startsWith("rmnet") || name.startsWith("ccmni")
+                        || name.startsWith("pdp") || name.startsWith("v4-")) continue;
+                for (InterfaceAddress a : n.getInterfaceAddresses()) {
+                    if (a.getAddress() instanceof java.net.Inet4Address && !a.getAddress().isLinkLocalAddress()) {
+                        list.put(a, name);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return list;
+    }
+
+    /** Pregunta a cada dirección de la red local (las 254 de su grupo). */
+    private static void sweep(DatagramSocket socket, byte[] ask) {
+        for (InterfaceAddress a : localNetworks().keySet()) {
+            byte[] mine = a.getAddress().getAddress();
+            for (int i = 1; i < 255; i++) {
+                if (i == (mine[3] & 255)) continue;
+                try {
+                    send(socket, ask, InetAddress.getByAddress(new byte[]{mine[0], mine[1], mine[2], (byte) i}));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    /** Cómo está conectado el celular: "cable", "punto", "wifi" o "nada". Sirve para dar una pista. */
+    static String via() {
+        boolean cable = false, wifi = false, hotspot = false;
+        for (String name : localNetworks().values()) {
+            if (name.startsWith("rndis") || name.startsWith("usb") || name.startsWith("eth")) cable = true;
+            else if (name.startsWith("wlan")) wifi = true;
+            else if (name.startsWith("ap") || name.startsWith("swlan")) hotspot = true;
+        }
+        return cable ? "cable" : hotspot ? "punto" : wifi ? "wifi" : "nada";
     }
 
     private static void send(DatagramSocket socket, byte[] data, InetAddress to) {
